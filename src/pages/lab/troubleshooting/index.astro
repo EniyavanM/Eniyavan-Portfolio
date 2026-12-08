@@ -1,0 +1,29 @@
+---
+import EntryRow from '@/components/lab/EntryRow.astro';
+import LabSubnav from '@/components/lab/LabSubnav.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisible } from '@/utils/content';
+
+const notes = await getVisible('troubleshooting');
+---
+
+<BaseLayout title="Troubleshooting notes" description="Real technical errors, how they were investigated, their root causes, fixes and verification steps. Sanitized before publishing.">
+  <PageHeader
+    title="Troubleshooting notes"
+    lede="Errors I hit, written up as symptom → investigation → root cause → fix → proof. Account IDs, addresses and keys are removed before publishing."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Lab', href: '/lab' }, { label: 'Troubleshooting', href: '/lab/troubleshooting' }]}
+  />
+  <LabSubnav />
+  <section class="container-page mt-8">
+    {notes.length === 0 && <p class="py-12 text-muted">No published troubleshooting notes yet.</p>}
+    {
+      notes.map((n) => (
+        <EntryRow href={`/lab/troubleshooting/${n.id}`} title={n.data.title} summary={n.data.symptom} date={n.data.date} draft={n.data.draft}>
+          <StatusMark status={n.data.resolved ? 'completed' : 'in-progress'} />
+        </EntryRow>
+      ))
+    }
+  </section>
+</BaseLayout>

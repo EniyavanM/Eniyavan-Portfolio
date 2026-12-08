@@ -1,1 +1,50 @@
-[]
+# Learning roadmap. stage: learning | practicing | planned | completed
+# evidence links render only when the linked entry is published.
+- id: aws-networking
+  topic: AWS networking (VPC, subnets, routing, NAT)
+  category: aws
+  stage: practicing
+  note: Building the three-tier lab and documenting each failure.
+  evidence:
+    projects: [aws-cloud-infrastructure]
+    labs: [alb-health-checks]
+    troubleshooting: [private-subnet-no-internet]
+- id: iam
+  topic: IAM and least-privilege policies
+  category: security
+  stage: learning
+  evidence:
+    labs: [iam-role-for-ec2]
+- id: docker
+  topic: Docker and container networking
+  category: docker
+  stage: practicing
+  evidence:
+    labs: [docker-bridge-networking]
+- id: linux-admin
+  topic: Linux administration (systemd, logs, permissions)
+  category: linux
+  stage: learning
+- id: cicd
+  topic: CI/CD with GitHub Actions
+  category: cicd
+  stage: learning
+  note: This site's own pipeline is the first real use.
+- id: terraform
+  topic: Infrastructure as code with Terraform
+  category: aws
+  stage: planned
+- id: kubernetes
+  topic: Kubernetes fundamentals
+  category: docker
+  stage: planned
+- id: postgres
+  topic: PostgreSQL and data modelling
+  category: databases
+  stage: planned
+- id: react-ts
+  topic: React with TypeScript
+  category: software
+  stage: completed
+  evidence:
+    projects: [daymark]

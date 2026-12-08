@@ -1,0 +1,48 @@
+---
+title: How containers find each other on a Docker bridge network
+summary: Sample entry — replace. Compare the default bridge with a user-defined bridge and see why only the second gives containers DNS names.
+date: 2026-12-04
+category: docker
+tags: [docker, networking, dns]
+status: completed
+objective: Learn why containers on the default bridge cannot reach each other by name.
+outcome: On a user-defined bridge, `ping api` resolved and worked; on the default bridge it failed.
+draft: true
+---
+
+## Objective
+
+Understand container-to-container networking and Docker's embedded DNS.
+
+## Steps
+
+1. Run two containers on the default bridge and try to reach one by name.
+2. Create a user-defined bridge and repeat.
+
+## Commands
+
+```bash
+docker network create labnet
+docker run -d --name api --network labnet nginx:alpine
+docker run --rm --network labnet alpine ping -c 2 api
+```
+
+## Errors
+
+On the default bridge: `ping: bad address 'api'`.
+
+## Root cause
+
+Only user-defined networks use Docker's embedded DNS server for container names.
+
+## Solution
+
+Put related containers on a user-defined network (Compose does this automatically).
+
+## Verification
+
+`docker network inspect labnet` lists both containers; name resolution works.
+
+## Lessons learned
+
+Compose files work "by magic" because Compose creates a user-defined network per project.

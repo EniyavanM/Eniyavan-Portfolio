@@ -1,0 +1,40 @@
+---
+title: ALB targets stuck in "unhealthy" although Nginx was running
+date: 2026-12-06
+category: aws
+tags: [alb, security-groups, health-checks]
+symptom: Both instances in the target group showed "unhealthy"; the load balancer returned 502/503 even though curl on each instance returned 200.
+environment: Lab AWS account, Amazon Linux 2023, Nginx, ALB in two public subnets.
+impact: moderate
+resolved: true
+rootCause: The instance security group allowed port 80 only from my IP address, so the load balancer's health checks were dropped.
+relatedLabs: [alb-health-checks]
+draft: true
+---
+
+## Symptom
+
+Sample entry — replace. Target group health: `unhealthy`, reason `Target.Timeout`.
+
+## Investigation
+
+1. `curl localhost` on the instance → 200, so Nginx was fine.
+2. Health check path `/` and port 80 matched Nginx.
+3. `Target.Timeout` means no response at all → suspected network, not app.
+4. Security group inbound rules: port 80 allowed only from my IP.
+
+## Root cause
+
+Health checks originate from the load balancer's network interfaces, which my rule did not allow.
+
+## Solution
+
+Inbound rule on the instance security group: TCP 80 from the **ALB security group**.
+
+## Verification
+
+Targets became `healthy` within two health-check intervals; the ALB served pages.
+
+## Prevention
+
+Write security group rules in terms of other security groups; keep a checklist for new target groups.

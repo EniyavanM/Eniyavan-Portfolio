@@ -1,0 +1,85 @@
+---
+import EntryRow from '@/components/lab/EntryRow.astro';
+import Heatmap from '@/components/lab/Heatmap.astro';
+import LabSubnav from '@/components/lab/LabSubnav.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { summarize } from '@/utils/activity';
+import { showDrafts } from '@/utils/content';
+import { formatDate, istToday } from '@/utils/dates';
+import { getActivityItems } from '@/utils/lab';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+const items = await getActivityItems();
+const today = istToday();
+const s = summarize(items, today);
+const latest = [...items].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 6);
+const kindLabel = {
+  lab: 'Hands-on lab',
+  journal: 'Learning journal',
+  troubleshooting: 'Troubleshooting',
+} as const;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Lab', href: '/lab' },
+];
+const stats = [
+  ['Lab tasks completed', String(s.completedLabs)],
+  ['Active learning days', String(s.activeDays)],
+  ['Current streak', `${s.currentStreak} ${s.currentStreak === 1 ? 'day' : 'days'}`],
+  ['Longest streak', `${s.longestStreak} ${s.longestStreak === 1 ? 'day' : 'days'}`],
+  ['Topics explored', String(s.topics.length)],
+];
+---
+
+<BaseLayout
+  title="Engineering lab"
+  description="A dated record of hands-on cloud, DevOps and software labs, daily learning notes and troubleshooting write-ups by Eniyavan M."
+  jsonLd={[breadcrumbJsonLd(crumbs)]}
+>
+  <PageHeader
+    title="Engineering lab"
+    lede="My working notebook: hands-on labs, what I learn each day, and the errors I fix along the way. Every number below is counted from published entries."
+    crumbs={crumbs}
+  />
+  <LabSubnav />
+
+  <section class="container-page mt-12" aria-labelledby="activity-title">
+    <h2 id="activity-title" class="sr-only">Activity summary</h2>
+    {showDrafts && <p class="mb-4 text-data text-warn">Preview mode: drafts are included in these numbers. Production builds count published entries only.</p>}
+    {
+      items.length === 0 ? (
+        <div class="rounded-sm border border-dashed border-line-strong px-6 py-12 text-center">
+          <p class="font-medium">No published entries yet.</p>
+          <p class="mx-auto mt-2 max-w-md text-muted">The first lab, journal entry or troubleshooting note will start the activity record. Nothing here is estimated.</p>
+        </div>
+      ) : (
+        <>
+          <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line sm:grid-cols-5">
+            {stats.map(([k, v]) => (
+              <div class="bg-bg p-4">
+                <dt class="text-data text-muted">{k}</dt>
+                <dd class="mt-1 font-mono text-h3 tabular">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div class="mt-6">
+            <Heatmap items={items} today={today} />
+          </div>
+          <p class="mt-2 text-micro text-subtle">As of {formatDate(today)} IST, the day this site was last built.</p>
+        </>
+      )
+    }
+  </section>
+
+  {
+    latest.length > 0 && (
+      <section class="container-page mt-20" aria-labelledby="latest-title">
+        <h2 id="latest-title" class="border-b border-line-strong pb-4 text-h2 font-semibold">Latest entries</h2>
+        {latest.map((i) => (
+          <EntryRow href={i.href} title={i.title} summary={kindLabel[i.kind]} date={i.date} />
+        ))}
+      </section>
+    )
+  }
+</BaseLayout>

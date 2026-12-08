@@ -1,0 +1,30 @@
+---
+import EntryRow from '@/components/lab/EntryRow.astro';
+import LabSubnav from '@/components/lab/LabSubnav.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import { LAB_CATEGORY_LABELS } from '@/data/categories';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisible } from '@/utils/content';
+
+const labs = await getVisible('labs');
+---
+
+<BaseLayout title="Hands-on labs" description="Practical AWS, Docker, Linux, networking, CI/CD and security tasks, each with steps, commands, errors, fixes and verification.">
+  <PageHeader
+    title="Hands-on labs"
+    lede="Small, focused tasks. Each one records the goal, the commands, what broke, why, and how I proved it works."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Lab', href: '/lab' }, { label: 'Hands-on labs', href: '/lab/tasks' }]}
+  />
+  <LabSubnav />
+  <section class="container-page mt-8">
+    {labs.length === 0 && <p class="py-12 text-muted">No published labs yet.</p>}
+    {
+      labs.map((l) => (
+        <EntryRow href={`/lab/tasks/${l.id}`} title={l.data.title} summary={l.data.summary} date={l.data.date} meta={LAB_CATEGORY_LABELS[l.data.category]} draft={l.data.draft}>
+          <StatusMark status={l.data.status} />
+        </EntryRow>
+      ))
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,55 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import EvidenceLinks from '@/components/lab/EvidenceLinks.astro';
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import { LAB_CATEGORY_LABELS } from '@/data/categories';
+import DocLayout from '@/layouts/DocLayout.astro';
+import { getVisible } from '@/utils/content';
+import { formatDate } from '@/utils/dates';
+import { resolveEvidence } from '@/utils/lab';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  return (await getVisible('journal')).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'journal'> };
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const related = await resolveEvidence(data.relatedLabs);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Lab', href: '/lab' },
+  { label: 'Learning journal', href: '/lab/journal' },
+  { label: formatDate(data.date), href: `/lab/journal/${entry.id}` },
+];
+---
+
+<DocLayout title={data.title} description={data.summary} type="article" heading={data.title} lede={data.summary} crumbs={crumbs} headings={headings} jsonLd={[breadcrumbJsonLd(crumbs)]}>
+  <p slot="meta" class="mt-6 font-mono text-micro text-muted">
+    <time datetime={data.date}>{formatDate(data.date)}</time> · {LAB_CATEGORY_LABELS[data.category]} · {data.topics.join(', ')}
+  </p>
+  <div slot="before" class="mb-10 space-y-4">
+    <DraftBadge draft={data.draft} />
+    {(data.applied || data.mistakes) && (
+      <dl class="grid gap-px overflow-hidden rounded-xs border border-line bg-line sm:grid-cols-2">
+        {data.applied && <div class="bg-bg p-4"><dt class="text-data text-muted">Where I applied it</dt><dd class="mt-1">{data.applied}</dd></div>}
+        {data.mistakes && <div class="bg-bg p-4"><dt class="text-data text-muted">What I got wrong first</dt><dd class="mt-1">{data.mistakes}</dd></div>}
+      </dl>
+    )}
+  </div>
+  <Content />
+  <div slot="after">
+    {data.references.length > 0 && (
+      <section class="mt-12 border-t border-line pt-6">
+        <h2 class="text-data font-medium text-muted">References</h2>
+        <ul class="mt-3 space-y-2">
+          {data.references.map((r) => <li><a href={r.url} class="link" target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+    <EvidenceLinks title="Related labs" links={related} />
+  </div>
+</DocLayout>

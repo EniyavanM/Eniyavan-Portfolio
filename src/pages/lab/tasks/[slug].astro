@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { type CollectionEntry, render } from 'astro:content';
+import Diagram from '@/components/diagrams/Diagram.astro';
+import EvidenceLinks from '@/components/lab/EvidenceLinks.astro';
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import { LAB_CATEGORY_LABELS } from '@/data/categories';
+import DocLayout from '@/layouts/DocLayout.astro';
+import { getVisible } from '@/utils/content';
+import { formatDate } from '@/utils/dates';
+import { resolveEvidence } from '@/utils/lab';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  return (await getVisible('labs')).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'labs'> };
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const related = await resolveEvidence([...data.relatedProjects, ...data.relatedTroubleshooting]);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Lab', href: '/lab' },
+  { label: 'Hands-on labs', href: '/lab/tasks' },
+  { label: data.title, href: `/lab/tasks/${entry.id}` },
+];
+---
+
+<DocLayout title={data.title} description={data.summary} type="article" heading={data.title} lede={data.summary} crumbs={crumbs} headings={headings} jsonLd={[breadcrumbJsonLd(crumbs)]}>
+  <dl slot="meta" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-data sm:grid-cols-3">
+    <div class="bg-bg p-3.5"><dt class="text-muted">Status</dt><dd class="mt-1"><StatusMark status={data.status} /></dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Area</dt><dd class="mt-1">{LAB_CATEGORY_LABELS[data.category]}</dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Date</dt><dd class="mt-1 font-mono"><time datetime={data.date}>{formatDate(data.date)}</time></dd></div>
+  </dl>
+  <div slot="before" class="mb-10 space-y-4">
+    <DraftBadge draft={data.draft} />
+    <div class="rounded-sm border border-line p-4">
+      <p class="text-data text-muted">Goal</p>
+      <p class="mt-1">{data.objective}</p>
+      {data.outcome && (<><p class="mt-4 text-data text-muted">Result</p><p class="mt-1">{data.outcome}</p></>)}
+    </div>
+    {data.cover && <Image src={data.cover} alt="" class="rounded-sm border border-line" widths={[640, 960]} sizes="(min-width: 1024px) 720px, 100vw" />}
+    {data.diagram && <Diagram id={data.diagram} />}
+    {data.tags.length > 0 && <p class="font-mono text-micro text-muted">{data.tags.join(' · ')}</p>}
+  </div>
+  <Content />
+  <EvidenceLinks slot="after" links={related} />
+</DocLayout>

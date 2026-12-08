@@ -1,0 +1,48 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import EvidenceLinks from '@/components/lab/EvidenceLinks.astro';
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import { IMPACT_LABELS, LAB_CATEGORY_LABELS } from '@/data/categories';
+import DocLayout from '@/layouts/DocLayout.astro';
+import { getVisible } from '@/utils/content';
+import { formatDate } from '@/utils/dates';
+import { resolveEvidence } from '@/utils/lab';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  return (await getVisible('troubleshooting')).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'troubleshooting'> };
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const related = await resolveEvidence(data.relatedLabs);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Lab', href: '/lab' },
+  { label: 'Troubleshooting', href: '/lab/troubleshooting' },
+  { label: data.title, href: `/lab/troubleshooting/${entry.id}` },
+];
+---
+
+<DocLayout title={data.title} description={data.symptom} type="article" heading={data.title} crumbs={crumbs} headings={headings} jsonLd={[breadcrumbJsonLd(crumbs)]}>
+  <dl slot="meta" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-data sm:grid-cols-4">
+    <div class="bg-bg p-3.5"><dt class="text-muted">State</dt><dd class="mt-1"><StatusMark status={data.resolved ? 'completed' : 'in-progress'} /></dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Area</dt><dd class="mt-1">{LAB_CATEGORY_LABELS[data.category]}</dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Impact</dt><dd class="mt-1">{IMPACT_LABELS[data.impact]}</dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Date</dt><dd class="mt-1 font-mono"><time datetime={data.date}>{formatDate(data.date)}</time></dd></div>
+  </dl>
+  <div slot="before" class="mb-10 space-y-4">
+    <DraftBadge draft={data.draft} />
+    <dl class="divide-y divide-line rounded-sm border border-line">
+      <div class="p-4"><dt class="text-data text-muted">Symptom</dt><dd class="mt-1">{data.symptom}</dd></div>
+      <div class="p-4"><dt class="text-data text-muted">Root cause</dt><dd class="mt-1">{data.rootCause}</dd></div>
+      <div class="p-4"><dt class="text-data text-muted">Environment (sanitized)</dt><dd class="mt-1">{data.environment}</dd></div>
+    </dl>
+  </div>
+  <Content />
+  <EvidenceLinks slot="after" title="Related labs" links={related} />
+</DocLayout>

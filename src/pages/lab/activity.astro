@@ -1,0 +1,57 @@
+---
+import Heatmap from '@/components/lab/Heatmap.astro';
+import LabSubnav from '@/components/lab/LabSubnav.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { summarize } from '@/utils/activity';
+import { formatDate, istToday } from '@/utils/dates';
+import { getActivityItems } from '@/utils/lab';
+
+const items = await getActivityItems();
+const today = istToday();
+const s = summarize(items, today);
+const byDate = [...Map.groupBy(items, (i) => i.date)].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+const kind = { lab: 'Lab', journal: 'Journal', troubleshooting: 'Troubleshooting' } as const;
+---
+
+<BaseLayout title="Engineering activity" description="Activity heatmap and metrics computed from Eniyavan M.'s published labs, learning journal and troubleshooting notes.">
+  <PageHeader
+    title="Engineering activity"
+    lede="A day counts as active when at least one entry was published for it. Dates are calendar days in Asia/Kolkata."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Lab', href: '/lab' }, { label: 'Activity', href: '/lab/activity' }]}
+  />
+  <LabSubnav />
+  <section class="container-page mt-10">
+    <Heatmap items={items} today={today} />
+    <p class="mt-2 text-micro text-subtle">As of {formatDate(today)} IST (last build). {s.activeDays} active days · longest streak {s.longestStreak} · {s.topics.length} topics.</p>
+    {s.topics.length > 0 && <p class="mt-6 max-w-3xl text-data text-muted"><span class="font-medium text-fg">Topics explored:</span> {s.topics.join(', ')}</p>}
+  </section>
+  <section class="container-page mt-14" aria-labelledby="log-title">
+    <h2 id="log-title" class="border-b border-line-strong pb-4 text-h2 font-semibold">Activity log</h2>
+    {
+      byDate.length === 0 ? (
+        <p class="py-10 text-muted">No published entries yet.</p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-data">
+            <caption class="sr-only">Published entries by date (text alternative to the heatmap)</caption>
+            <thead class="text-muted">
+              <tr class="border-b border-line"><th scope="col" class="py-2.5 pr-6 font-medium">Date</th><th scope="col" class="py-2.5 pr-6 font-medium">Type</th><th scope="col" class="py-2.5 font-medium">Entry</th></tr>
+            </thead>
+            <tbody>
+              {byDate.flatMap(([date, list]) =>
+                (list ?? []).map((i, idx) => (
+                  <tr class="border-b border-line">
+                    <td class="py-2.5 pr-6 font-mono whitespace-nowrap text-muted">{idx === 0 ? formatDate(date) : ''}</td>
+                    <td class="py-2.5 pr-6 whitespace-nowrap">{kind[i.kind]}</td>
+                    <td class="py-2.5"><a href={i.href} class="link">{i.title}</a></td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

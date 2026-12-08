@@ -1,0 +1,31 @@
+---
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import { formatDate } from '@/utils/dates';
+
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  date: string;
+  meta?: string;
+  draft?: boolean;
+}
+const { href, title, summary, date, meta, draft } = Astro.props;
+---
+
+<article class="group relative grid gap-x-8 gap-y-2 border-b border-line py-6 md:grid-cols-12">
+  <p class="font-mono text-micro text-muted md:col-span-2 md:pt-1">
+    <time datetime={date}>{formatDate(date)}</time>
+  </p>
+  <div class="md:col-span-7">
+    <h2 class="text-h3 font-semibold">
+      <a href={href} class="no-underline after:absolute after:inset-0 group-hover:text-accent-strong">{title}</a>
+    </h2>
+    <p class="mt-1.5 text-muted">{summary}</p>
+  </div>
+  <div class="flex flex-wrap content-start items-center gap-x-4 gap-y-2 text-data text-muted md:col-span-3 md:justify-end">
+    <slot />
+    {meta && <span>{meta}</span>}
+    <DraftBadge draft={draft} />
+  </div>
+</article>

@@ -1,0 +1,31 @@
+---
+const items = [
+  { label: 'Overview', href: '/lab' },
+  { label: 'Hands-on labs', href: '/lab/tasks' },
+  { label: 'Learning journal', href: '/lab/journal' },
+  { label: 'Troubleshooting', href: '/lab/troubleshooting' },
+  { label: 'Roadmap', href: '/lab/roadmap' },
+  { label: 'Activity', href: '/lab/activity' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) =>
+  href === '/lab' ? path === '/lab' : path === href || path.startsWith(`${href}/`);
+---
+
+<nav aria-label="Lab sections" class="border-b border-line">
+  <ul class="container-page flex gap-1 overflow-x-auto">
+    {
+      items.map((i) => (
+        <li class="shrink-0">
+          <a
+            href={i.href}
+            aria-current={current(i.href) ? 'page' : undefined}
+            class="relative block px-3 py-3.5 text-data text-muted no-underline hover:text-fg aria-[current=page]:text-fg aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-px aria-[current=page]:after:bg-accent"
+          >
+            {i.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

@@ -1,0 +1,27 @@
+---
+import EntryRow from '@/components/lab/EntryRow.astro';
+import LabSubnav from '@/components/lab/LabSubnav.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { LAB_CATEGORY_LABELS } from '@/data/categories';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisible } from '@/utils/content';
+
+const entries = await getVisible('journal');
+---
+
+<BaseLayout title="Learning journal" description="Daily learning notes on cloud, DevOps and software engineering: what I learned, where I applied it, and what I got wrong first.">
+  <PageHeader
+    title="Learning journal"
+    lede="One short entry per day of study: the idea, where it applied, and the mistake that taught it."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Lab', href: '/lab' }, { label: 'Learning journal', href: '/lab/journal' }]}
+  />
+  <LabSubnav />
+  <section class="container-page mt-8">
+    {entries.length === 0 && <p class="py-12 text-muted">No published journal entries yet.</p>}
+    {
+      entries.map((e) => (
+        <EntryRow href={`/lab/journal/${e.id}`} title={e.data.title} summary={e.data.summary} date={e.data.date} meta={LAB_CATEGORY_LABELS[e.data.category]} draft={e.data.draft} />
+      ))
+    }
+  </section>
+</BaseLayout>

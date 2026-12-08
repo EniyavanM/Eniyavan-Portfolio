@@ -1,0 +1,37 @@
+---
+title: User data never installed Nginx on instances in a private subnet
+date: 2026-12-07
+category: networking
+tags: [vpc, nat, user-data]
+symptom: Instances launched but Nginx was missing; the cloud-init log showed package downloads timing out.
+environment: Lab VPC with private app subnets, Auto Scaling group, Amazon Linux 2023.
+impact: moderate
+resolved: true
+rootCause: The private subnet route table had no route to a NAT gateway, so instances had no outbound internet access.
+draft: true
+---
+
+## Symptom
+
+Sample entry — replace. `/var/log/cloud-init-output.log` ended with repository timeouts.
+
+## Investigation
+
+1. Connected with Session Manager; `curl https://example.com` hung.
+2. Checked the subnet's route table: only the local VPC route.
+
+## Root cause
+
+No `0.0.0.0/0 → NAT gateway` route in the private route table.
+
+## Solution
+
+Created a NAT gateway in a public subnet and added the default route to the private route table.
+
+## Verification
+
+New instances from the Auto Scaling group installed Nginx and passed health checks.
+
+## Prevention
+
+Delete the NAT gateway after lab sessions (it is billed hourly), and remember instances will then lose outbound access.

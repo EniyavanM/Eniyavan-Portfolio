@@ -1,0 +1,24 @@
+---
+interface Props {
+  title?: string;
+  links: { label: string; href: string }[];
+}
+const { title = 'Related', links } = Astro.props;
+---
+
+{
+  links.length > 0 && (
+    <section class="mt-12 border-t border-line pt-6" aria-label={title}>
+      <h2 class="text-data font-medium text-muted">{title}</h2>
+      <ul class="mt-3 space-y-2">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="link">
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
