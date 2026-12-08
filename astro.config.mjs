@@ -9,7 +9,30 @@ const showDrafts = process.env.SHOW_DRAFTS === 'true';
 const site = process.env.SITE_URL ?? 'https://example.com';
 
 /** Pages that exist for tooling only and must never be indexed. */
-const NON_INDEXABLE = ['/resume/print/', '/og/', '/404'];
+const NON_INDEXABLE = ['/resume/print/', '/og', '/404'];
+// /experience stays out of the sitemap until it is switched on in src/data/profile.ts.
+const { profile } = await import('./src/data/profile.ts');
+if (!profile.showExperience) NON_INDEXABLE.push('/experience');
+
+// Sections stay out of the sitemap (as they stay out of nav) until something is published.
+const { readdirSync, readFileSync, statSync } = await import('node:fs');
+const hasPublished = (dir) => {
+  const walk = (d) =>
+    readdirSync(d).some((name) => {
+      const p = `${d}/${name}`;
+      if (statSync(p).isDirectory()) return walk(p);
+      return /\.mdx?$/.test(name) && /^draft:\s*false\s*$/m.test(readFileSync(p, 'utf8'));
+    });
+  try {
+    return walk(dir);
+  } catch {
+    return false;
+  }
+};
+if (!['labs', 'journal', 'troubleshooting'].some((c) => hasPublished(`src/content/${c}`))) {
+  NON_INDEXABLE.push('/lab');
+}
+if (!hasPublished('src/content/writing')) NON_INDEXABLE.push('/writing');
 
 export default defineConfig({
   site,
