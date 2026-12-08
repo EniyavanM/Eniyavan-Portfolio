@@ -3,9 +3,10 @@ import { Menu, Moon, Sun, X } from '@lucide/astro';
 import { getNavItems } from '@/data/navigation';
 import { profile } from '@/data/profile';
 import { getNavVisibility } from '@/utils/content';
+import { stripBase } from '@/utils/url';
 
 const items = getNavItems(await getNavVisibility());
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const isCurrent = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 ---

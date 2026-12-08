@@ -6,6 +6,7 @@ import DocLayout from '@/layouts/DocLayout.astro';
 import { getVisible } from '@/utils/content';
 import { formatDate, readingMinutes } from '@/utils/dates';
 import { articleJsonLd, breadcrumbJsonLd } from '@/utils/seo';
+import { absoluteUrl } from '@/utils/url';
 
 export async function getStaticPaths() {
   const posts = await getVisible('writing');
@@ -26,7 +27,7 @@ const { post, related } = Astro.props as {
 };
 const { data } = post;
 const { Content, headings } = await render(post);
-const url = new URL(`/writing/${post.id}`, Astro.site).href;
+const url = absoluteUrl(`/writing/${post.id}`, Astro.site);
 const crumbs = [
   { label: 'Home', href: '/' },
   { label: 'Writing', href: '/writing' },

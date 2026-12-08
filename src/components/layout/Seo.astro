@@ -1,5 +1,6 @@
 ---
 import { contentMode, site } from '@/data/site';
+import { absoluteUrl, stripBase } from '@/utils/url';
 
 export interface SeoProps {
   title: string;
@@ -26,9 +27,9 @@ const {
 } = Astro.props as SeoProps;
 
 const fullTitle = title === site.title ? site.titleSuffix : `${title} · ${site.title}`;
-const path = canonicalPath ?? Astro.url.pathname;
-const canonical = new URL(path, Astro.site).href;
-const image = new URL(ogImage, Astro.site).href;
+const path = canonicalPath ?? stripBase(Astro.url.pathname);
+const canonical = absoluteUrl(path, Astro.site);
+const image = absoluteUrl(ogImage, Astro.site);
 // Preview builds (drafts visible) are never indexable.
 const robots = noindex || contentMode === 'preview' ? 'noindex, nofollow' : 'index, follow';
 ---

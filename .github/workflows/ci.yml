@@ -1,9 +1,9 @@
 name: CI
 
-# Verification only. This workflow never deploys: Cloudflare Pages builds from the repo itself.
+# Verification on every push and pull request. Deployment is in deploy.yml (GitHub Pages).
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
 
 permissions:

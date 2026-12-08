@@ -39,6 +39,8 @@ if (!hasPublished('src/content/writing')) NON_INDEXABLE.push('/writing');
 
 export default defineConfig({
   site,
+  // GitHub Pages project sites live under /<repo>/; unset everywhere else.
+  base: process.env.BASE_PATH || undefined,
   output: 'static',
   trailingSlash: 'ignore',
   compressHTML: true,

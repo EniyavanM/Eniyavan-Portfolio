@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/content-scan.mjs && astro build",
+    "build": "node scripts/content-scan.mjs && astro build && node scripts/apply-base.mjs",
     "build:preview": "node scripts/build-preview.mjs",
     "preview": "astro preview",
     "check": "biome check . && astro check",

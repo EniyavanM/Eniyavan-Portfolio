@@ -2,6 +2,7 @@ import type { Profile } from '@/data/profile';
 import { profile as siteProfile } from '@/data/profile';
 import { site } from '@/data/site';
 import { isPlaceholder } from './placeholders';
+import { absoluteUrl } from './url';
 
 const SITE_URL = (import.meta.env?.SITE as string | undefined) ?? 'https://example.com';
 
@@ -44,7 +45,7 @@ export function breadcrumbJsonLd(items: { label: string; href: string }[], siteU
       '@type': 'ListItem',
       position: i + 1,
       name: item.label,
-      item: new URL(item.href, siteUrl).href.replace(/\/$/, item.href === '/' ? '/' : ''),
+      item: absoluteUrl(item.href, siteUrl).replace(/\/$/, item.href === '/' ? '/' : ''),
     })),
   };
 }

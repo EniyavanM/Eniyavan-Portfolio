@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+# Builds the production site and publishes it to GitHub Pages.
+#
+# Safety switch: the deploy job runs only when the repository variable DEPLOY_PAGES is "true"
+# (Settings → Secrets and variables → Actions → Variables). Leave it unset until the personal
+# details in src/data/profile.ts are real (docs/personal-info-checklist.md). Until then this
+# workflow still builds and verifies, but publishes nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Project site: https://<owner>.github.io/<repo>/
+  SITE_URL: https://${{ github.repository_owner }}.github.io
+  BASE_PATH: /${{ github.event.repository.name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the status bar shows the build commit
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test:unit
+      # Runs content:scan first, then astro build, then prefixes links with BASE_PATH.
+      - run: pnpm build
+      - if: vars.DEPLOY_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

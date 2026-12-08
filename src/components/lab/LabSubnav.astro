@@ -1,4 +1,6 @@
 ---
+import { stripBase } from '@/utils/url';
+
 const items = [
   { label: 'Overview', href: '/lab' },
   { label: 'Hands-on labs', href: '/lab/tasks' },
@@ -7,7 +9,7 @@ const items = [
   { label: 'Roadmap', href: '/lab/roadmap' },
   { label: 'Activity', href: '/lab/activity' },
 ];
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const current = (href: string) =>
   href === '/lab' ? path === '/lab' : path === href || path.startsWith(`${href}/`);
 ---
