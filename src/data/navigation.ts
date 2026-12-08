@@ -1,0 +1,29 @@
+export interface NavItem {
+  label: string;
+  href: string;
+  /** Short mono identifier shown in the console-style menu. */
+  key: string;
+}
+
+export interface NavVisibility {
+  /** True when at least one published lab, journal or troubleshooting entry exists. */
+  lab: boolean;
+  /** True when at least one published article exists. */
+  writing: boolean;
+  /** True when profile.showExperience is enabled. */
+  experience: boolean;
+}
+
+export function getNavItems(visibility: NavVisibility): NavItem[] {
+  const items: (NavItem | false)[] = [
+    { label: 'Home', href: '/', key: 'home' },
+    { label: 'About', href: '/about', key: 'about' },
+    visibility.experience && { label: 'Experience', href: '/experience', key: 'exp' },
+    { label: 'Projects', href: '/projects', key: 'stacks' },
+    visibility.lab && { label: 'Lab', href: '/lab', key: 'lab' },
+    visibility.writing && { label: 'Writing', href: '/writing', key: 'writing' },
+    { label: 'Resume', href: '/resume', key: 'resume' },
+    { label: 'Contact', href: '/contact', key: 'contact' },
+  ];
+  return items.filter((i): i is NavItem => Boolean(i));
+}
