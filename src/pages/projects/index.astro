@@ -1,0 +1,51 @@
+---
+import ProjectFilter from '@/components/projects/ProjectFilter';
+import ProjectRow from '@/components/projects/ProjectRow.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import { PROJECT_CATEGORIES, PROJECT_CATEGORY_LABELS } from '@/data/categories';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisibleProjects } from '@/utils/content';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+const projects = await getVisibleProjects();
+const options = PROJECT_CATEGORIES.map((c) => ({
+  value: c,
+  label: PROJECT_CATEGORY_LABELS[c],
+  count: projects.filter((p) => p.data.categories.includes(c)).length,
+})).filter((o) => o.count > 0);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+];
+---
+
+<BaseLayout
+  title="Projects"
+  description="Engineering case studies by Eniyavan M. across software development, cloud engineering, DevOps and AI, each with an honest implementation status."
+  jsonLd={[breadcrumbJsonLd(crumbs)]}
+>
+  <PageHeader
+    title="Projects"
+    lede="Every project is written up as a case study: the problem, the design, the decisions and trade-offs, and what is actually built versus planned."
+    crumbs={crumbs}
+  />
+  <section class="container-page mt-10">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line-strong pb-5">
+      <ProjectFilter client:load options={options} total={projects.length} listSelector="#project-list" />
+      <p class="text-data text-muted" data-filter-status aria-live="polite">Showing all {projects.length} projects</p>
+    </div>
+    <div id="project-list">
+      {projects.map((p) => <ProjectRow project={p} headingLevel="h2" />)}
+    </div>
+    <details class="mt-8 text-data text-muted">
+      <summary class="cursor-pointer hover:text-fg">What the statuses mean</summary>
+      <dl class="mt-3 grid gap-2 sm:grid-cols-2">
+        <div><dt><StatusMark status="completed" /></dt><dd class="ml-5">Finished and working as described.</dd></div>
+        <div><dt><StatusMark status="in-development" /></dt><dd class="ml-5">Partly built; the case study marks which parts.</dd></div>
+        <div><dt><StatusMark status="prototype" /></dt><dd class="ml-5">Proof of concept for learning; not for real use.</dd></div>
+        <div><dt><StatusMark status="learning-lab" /></dt><dd class="ml-5">Built to learn a technology, often torn down after.</dd></div>
+      </dl>
+    </details>
+  </section>
+</BaseLayout>

@@ -1,0 +1,127 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import { PROJECT_CATEGORY_LABELS } from '@/data/categories';
+import DocLayout from '@/layouts/DocLayout.astro';
+import { getVisibleProjects } from '@/utils/content';
+import { formatDate } from '@/utils/dates';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  const projects = await getVisibleProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: projects[i - 1] ?? null, next: projects[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'> | null;
+  next: CollectionEntry<'projects'> | null;
+}
+const { project, prev, next } = Astro.props;
+const { data } = project;
+const { Content, headings } = await render(project);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: data.title, href: `/projects/${project.id}` },
+];
+---
+
+<DocLayout
+  title={`${data.title} — case study`}
+  description={data.summary}
+  type="article"
+  heading={data.title}
+  lede={data.summary}
+  crumbs={crumbs}
+  headings={headings}
+  jsonLd={[breadcrumbJsonLd(crumbs)]}
+>
+  <dl slot="meta" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-data sm:grid-cols-4">
+    <div class="bg-bg p-3.5">
+      <dt class="text-muted">Status</dt>
+      <dd class="mt-1"><StatusMark status={data.status} /></dd>
+    </div>
+    <div class="bg-bg p-3.5">
+      <dt class="text-muted">Area</dt>
+      <dd class="mt-1">{data.categories.map((c) => PROJECT_CATEGORY_LABELS[c]).join(', ')}</dd>
+    </div>
+    <div class="bg-bg p-3.5">
+      <dt class="text-muted">Last updated</dt>
+      <dd class="mt-1 font-mono"><time datetime={data.updated}>{formatDate(data.updated)}</time></dd>
+    </div>
+    <div class="bg-bg p-3.5">
+      <dt class="text-muted">Source</dt>
+      <dd class="mt-1">
+        {
+          data.repo ? (
+            <a href={data.repo} target="_blank" rel="noopener noreferrer" class="link inline-flex items-center gap-1">
+              Repository <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          ) : (
+            <span class="text-muted">Not yet public</span>
+          )
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <div slot="before" class="mb-10 space-y-6">
+    {
+      !data.reviewed && (
+        <p class="rounded-xs border border-warn/60 px-4 py-3 text-data text-fg" role="note" data-review-pending>
+          <strong class="font-semibold">Draft — pending author review.</strong> This case study is placeholder
+          text and statuses are not yet confirmed by the author.
+        </p>
+      )
+    }
+    <DraftBadge draft={data.draft} />
+    {
+      data.features.length > 0 && (
+        <section aria-labelledby="features-title" class="rounded-sm border border-line">
+          <h2 id="features-title" class="border-b border-line px-4 py-3 text-data font-medium">
+            What is built, and what is not
+          </h2>
+          <ul class="divide-y divide-line">
+            {data.features.map((f) => (
+              <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2.5 text-data">
+                <span>{f.name}</span>
+                <StatusMark status={f.status} class="text-muted" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <p class="text-data text-muted">
+      <span class="font-medium text-fg">Stack:</span>
+      <span class="font-mono text-micro">{data.stack.join(' · ')}</span>
+    </p>
+  </div>
+
+  <Content />
+
+  <nav slot="after" aria-label="More projects" class="mt-16 grid gap-px overflow-hidden rounded-xs border border-line bg-line sm:grid-cols-2">
+    {
+      prev ? (
+        <a href={`/projects/${prev.id}`} class="group bg-bg p-5 no-underline hover:bg-surface">
+          <span class="inline-flex items-center gap-1 text-data text-muted"><ArrowLeft size={14} aria-hidden="true" /> Previous</span>
+          <span class="mt-1 block font-medium">{prev.data.title}</span>
+        </a>
+      ) : <span class="bg-bg" />
+    }
+    {
+      next ? (
+        <a href={`/projects/${next.id}`} class="group bg-bg p-5 text-right no-underline hover:bg-surface">
+          <span class="inline-flex items-center gap-1 text-data text-muted">Next <ArrowRight size={14} aria-hidden="true" /></span>
+          <span class="mt-1 block font-medium">{next.data.title}</span>
+        </a>
+      ) : <span class="bg-bg" />
+    }
+  </nav>
+</DocLayout>
