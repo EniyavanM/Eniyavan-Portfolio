@@ -1,0 +1,76 @@
+---
+/**
+ * ATS-friendly resume: one column, standard headings, real text, no tables, icons or ratings.
+ * Placeholder values are highlighted on screen so they cannot be missed.
+ */
+import type { ResumeView } from '@/data/resume';
+import { isPlaceholder } from '@/utils/placeholders';
+
+interface Props {
+  resume: ResumeView;
+  preview?: boolean;
+}
+const { resume, preview = false } = Astro.props;
+const ph = (v: string | null | undefined) => (isPlaceholder(v) ? 'resume-ph' : undefined);
+---
+
+<article class="resume" data-resume={resume.variant} aria-label={`${resume.title} resume`}>
+  <header>
+    <h1 class="resume-name">{resume.name}</h1>
+    <p class="resume-title">{resume.title}</p>
+    <p class="resume-contact">
+      {
+        resume.contact.map((c, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> | </span>}
+            {c.href && !isPlaceholder(c.value) ? <a href={c.href}>{c.value}</a> : <span class={ph(c.value)}>{c.value}</span>}
+          </>
+        ))
+      }
+    </p>
+  </header>
+
+  <section>
+    <h2>Summary</h2>
+    <p>{resume.summary}</p>
+  </section>
+
+  <section>
+    <h2>Technical Skills</h2>
+    <ul class="resume-skills">
+      {resume.skills.map((g) => <li><strong>{g.label}:</strong> {g.items.join(', ')}</li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    {
+      resume.projects.map((p) => (
+        <div class="resume-item">
+          <h3>
+            {p.name} <span class="resume-meta">— {p.line}</span>
+          </h3>
+          <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>
+        </div>
+      ))
+    }
+  </section>
+
+  {
+    resume.education && (
+      <section>
+        <h2>Education</h2>
+        <div class="resume-item">
+          <h3>
+            <span class={ph(resume.education.degree)}>{resume.education.degree}</span>,{' '}
+            <span class={ph(resume.education.institution)}>{resume.education.institution}</span>
+            <span class="resume-meta">
+              {' '}— <span class={ph(resume.education.period)}>{resume.education.period}</span>
+            </span>
+          </h3>
+        </div>
+      </section>
+    )
+  }
+  {preview && <p class="resume-preview-note">PREVIEW — placeholder data. Not for distribution.</p>}
+</article>

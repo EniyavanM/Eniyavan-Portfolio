@@ -1,0 +1,57 @@
+---
+import { existsSync } from 'node:fs';
+import ResumeDocument from '@/components/resume/ResumeDocument.astro';
+import ResumeSwitcher from '@/components/resume/ResumeSwitcher';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { getResume, RESUME_VARIANTS, resumePlaceholders } from '@/data/resume';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import '@/styles/resume.css';
+
+const resumes = RESUME_VARIANTS.map((v) => getResume(v));
+const missing = resumePlaceholders();
+const variants = resumes.map((r) => ({
+  value: r.variant,
+  label: r.title,
+  fileName: r.fileName,
+  hasPdf: existsSync(`public/resumes/${r.fileName}`),
+}));
+---
+
+<BaseLayout title="Resume" description="Two targeted, ATS-friendly resumes for Eniyavan M.: Software Developer, and Cloud & DevOps Engineer.">
+  <div class="print:hidden">
+    <PageHeader
+      title="Resume"
+      lede="Two versions of the same facts, ordered for the role. Both are single-page, ATS-friendly, and available as PDF."
+      crumbs={[{ label: 'Home', href: '/' }, { label: 'Resume', href: '/resume' }]}
+    />
+  </div>
+  <section class="container-page mt-10 print:m-0 print:p-0">
+    <div class="print:hidden">
+      <ResumeSwitcher client:load variants={variants} />
+      {
+        missing.length > 0 && (
+          <p class="mt-4 rounded-xs border border-warn/60 px-4 py-3 text-data" role="note" data-resume-placeholders>
+            <strong class="font-semibold">Preview with placeholder data.</strong> Fill in {missing.join(', ')} in
+            <code class="font-mono text-micro">src/data/profile.ts</code> before sharing this resume. Highlighted values are placeholders.
+          </p>
+        )
+      }
+    </div>
+    <div class="mt-8 overflow-x-auto print:mt-0">
+      {
+        resumes.map((r, i) => (
+          <div data-resume-panel={r.variant} hidden={i !== 0} class="mx-auto w-fit border border-line shadow-panel print:border-0 print:shadow-none">
+            <ResumeDocument resume={r} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  @media print {
+    body > a, [data-site-header], footer, body > div:first-of-type { display: none !important; }
+    main { padding: 0 !important; }
+  }
+</style>

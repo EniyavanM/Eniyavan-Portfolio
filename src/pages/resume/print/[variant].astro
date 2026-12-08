@@ -1,0 +1,17 @@
+---
+/** Bare A4 render used by scripts/generate-resumes.mjs. Not linked, not indexed. */
+import ResumeDocument from '@/components/resume/ResumeDocument.astro';
+import { getResume, RESUME_VARIANTS, type ResumeVariant, resumePlaceholders } from '@/data/resume';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import '@/styles/resume.css';
+
+export function getStaticPaths() {
+  return RESUME_VARIANTS.map((variant) => ({ params: { variant } }));
+}
+const resume = getResume(Astro.params.variant as ResumeVariant);
+const preview = resumePlaceholders().length > 0;
+---
+
+<BaseLayout title={`${resume.name} — ${resume.title} resume`} description={resume.summary} noindex bare>
+  <ResumeDocument resume={resume} preview={preview} />
+</BaseLayout>
