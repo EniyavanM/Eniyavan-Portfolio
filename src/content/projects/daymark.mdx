@@ -1,0 +1,123 @@
+---
+title: Daymark
+summary: A personal productivity PWA for daily tasks, food logging and calendar planning, built with React and TypeScript, with a secure multi-user backend designed but not yet built.
+plainSummary: A day-planner app that works offline on your phone and keeps tasks, meals and plans in one place.
+categories: [software]
+status: in-development
+featured: true
+order: 2
+stack: [React, TypeScript, Vite, PWA, IndexedDB, Cloudflare Pages, Fastify (planned), PostgreSQL (planned)]
+repo: null
+demo: null
+started: 2026-08-15
+updated: 2026-12-05
+diagram: daymark
+features:
+  - { name: Daily task list, status: implemented }
+  - { name: Food log, status: implemented }
+  - { name: Calendar view, status: in-progress }
+  - { name: Dashboard and simple analytics, status: in-progress }
+  - { name: Installable PWA with offline cache, status: implemented }
+  - { name: Static deployment on Cloudflare Pages, status: implemented }
+  - { name: User accounts and workspaces, status: planned }
+  - { name: JWT in HTTP-only cookies, status: planned }
+  - { name: Argon2id password hashing, status: planned }
+reviewed: false
+---
+
+import Diagram from '@/components/diagrams/Diagram.astro';
+
+## Project overview
+
+Daymark is a personal productivity app that combines a daily task list, a food log and a calendar. It is a Progressive Web App, so it can be installed on a phone and keeps working offline. Today it stores data in the browser; a backend with user accounts is designed and documented here, but not built yet.
+
+## Problem statement
+
+Tasks, meals and plans usually live in three different apps. Switching between them makes it harder to see one day as a whole. Daymark puts them on one timeline per day, and is fast enough to open many times a day without friction.
+
+## Requirements
+
+- Open instantly and work offline.
+- Add a task or a meal in a couple of taps.
+- See today, this week and a simple history.
+- Keep each user's data private to them once accounts exist.
+- Cost nothing to host at personal scale.
+
+## Proposed solution
+
+A client-first React app served as static files. All data lives in IndexedDB on the device, which makes it fast and private by default. Accounts and sync come later through a small API, designed so the client does not need rewriting.
+
+## System architecture
+
+<Diagram id="daymark" />
+
+Everything inside "Backend · design stage" is planned. The browser side is what exists today.
+
+## Technology stack
+
+- **React + TypeScript** for the interface, with **Vite** for builds.
+- **Service worker** for offline caching and installability.
+- **IndexedDB** for on-device storage.
+- **Cloudflare Pages** for static hosting.
+- Planned: **Fastify** on Node.js, **PostgreSQL**, **Argon2id**, JWTs in HTTP-only cookies.
+
+## Implementation workflow
+
+1. Model the data: a day contains tasks, food entries and calendar items.
+2. Build the task list and food log against a small storage layer.
+3. Add the service worker and web manifest; test offline mode in browser dev tools.
+4. Deploy to Cloudflare Pages from GitHub.
+5. Next: calendar view and dashboard, then the authentication API.
+
+## Technical decisions
+
+- **Local-first storage.** No server means nothing to secure or pay for yet, and the app is instant.
+- **A storage interface in front of IndexedDB,** so the same UI can later talk to an API for sync.
+- **Static hosting** on Cloudflare Pages: free at this scale, with HTTPS and global caching.
+
+## Security considerations
+
+The planned backend design:
+
+- **Passwords hashed with Argon2id**, a memory-hard algorithm recommended for password storage.
+- **Session tokens in HTTP-only, Secure, SameSite cookies**, so page scripts cannot read them, which limits the damage of an XSS bug.
+- **Short-lived access tokens** with rotation, and server-side checks that every query is scoped to the signed-in user's workspace.
+- Content Security Policy and input validation on every API route.
+
+## Performance considerations
+
+- Static assets are cached by the service worker, so repeat visits load from the device.
+- Lists stay small (one day at a time), so rendering is cheap without virtualisation.
+- Code splitting keeps the first load small; heavier views load when opened.
+
+## Challenges and troubleshooting
+
+Known difficulties for this kind of app:
+
+- **Service worker updates.** A cached old version can keep running after a deploy; the app needs a clear "update available" flow.
+- **Dates and time zones.** "Today" must follow the user's local day, not UTC.
+- **Offline-to-online sync** will need conflict rules once accounts exist.
+
+> Draft note: replace this section with the real issues you hit and how you fixed them.
+
+## Engineering trade-offs
+
+| Choice | Benefit | Cost |
+| --- | --- | --- |
+| Local-first, no backend yet | Fast, private, free | No sync between devices |
+| PWA instead of native app | One codebase, instant deploys | Fewer device integrations |
+| HTTP-only cookies over localStorage tokens | Tokens unreadable by scripts | Needs CSRF protection |
+
+## Current implementation status
+
+Tasks, food log, offline support and static deployment are implemented. Calendar and dashboard are in progress. User accounts, the API, password hashing and secure sessions are **planned, not built**.
+
+## Future improvements
+
+- Build the authentication API and per-user workspaces.
+- Sync with conflict handling.
+- Export data as JSON or CSV.
+
+## Repository and demonstration
+
+Repository and demo links will be added once the code is published.

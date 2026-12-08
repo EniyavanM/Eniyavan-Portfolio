@@ -1,0 +1,75 @@
+---
+/**
+ * The real path this site takes from a commit to the edge. Every stage is true by
+ * construction: it mirrors .github/workflows/ci.yml and the Cloudflare Pages setup.
+ */
+import { getBuildInfo } from '@/utils/build-info';
+
+const { sha } = getBuildInfo();
+const stages = [
+  { name: 'Commit', detail: sha, mono: true },
+  { name: 'Check', detail: 'Biome · astro check' },
+  { name: 'Test', detail: 'Vitest · Playwright' },
+  { name: 'Build', detail: 'Astro static' },
+  { name: 'Deploy', detail: 'Cloudflare Pages' },
+  { name: 'Edge', detail: 'Global CDN' },
+];
+---
+
+<section aria-labelledby="pipeline-title" class="relative border-t border-line">
+  <div class="container-page py-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="pipeline-title" class="text-data font-medium text-fg">How this site ships</h2>
+      <p class="text-data text-muted">Every change passes these steps before it goes live.</p>
+    </div>
+    <ol class="pipeline relative mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-0">
+      <span class="pipeline-track pointer-events-none absolute top-[1.375rem] right-[8%] left-[8%] hidden h-px bg-line-strong lg:block" aria-hidden="true">
+        <span class="pipeline-packet"></span>
+      </span>
+      {
+        stages.map((s) => (
+          <li class="stage relative lg:px-2">
+            <div class="relative z-10 flex items-center gap-2.5 rounded-xs border border-line bg-bg px-3 py-2.5 lg:mx-auto lg:w-fit">
+              <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" class="shrink-0 text-accent">
+                <circle cx="5" cy="5" r="3.5" fill="currentColor" />
+              </svg>
+              <span class="text-data font-medium">{s.name}</span>
+            </div>
+            <p class:list={['mt-2 text-micro text-muted lg:text-center', s.mono && 'font-mono']}>{s.detail}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .stage > div {
+    animation: stage-on 500ms var(--ease-out-expo) both;
+    
+  }
+  .pipeline-packet {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    animation: travel 1400ms var(--ease-out-expo) 250ms both;
+  }
+  @keyframes travel {
+    from { left: 0; opacity: 0; }
+    10% { opacity: 1; }
+    to { left: 100%; opacity: 0; }
+  }
+</style>
+<style>
+  .stage:nth-child(2) > div { animation-delay: 250ms; }
+  .stage:nth-child(3) > div { animation-delay: 430ms; }
+  .stage:nth-child(4) > div { animation-delay: 610ms; }
+  .stage:nth-child(5) > div { animation-delay: 790ms; }
+  .stage:nth-child(6) > div { animation-delay: 970ms; }
+  .stage:nth-child(7) > div { animation-delay: 1150ms; }
+</style>

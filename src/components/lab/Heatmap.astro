@@ -1,0 +1,90 @@
+---
+import { type ActivityItem, buildHeatmap } from '@/utils/activity';
+import { formatDate, formatMonth } from '@/utils/dates';
+
+interface Props {
+  items: ActivityItem[];
+  today: string;
+  weeks?: number;
+}
+const { items, today, weeks = 53 } = Astro.props;
+const grid = buildHeatmap(items, today, weeks);
+const total = grid.flat().reduce((n, c) => n + c.count, 0);
+const active = grid.flat().filter((c) => c.count > 0).length;
+// Month labels at the first week whose Monday starts a new month.
+const months = grid.map((week, i) => {
+  const d = week[0]?.date ?? '';
+  const prev = grid[i - 1]?.[0]?.date ?? '';
+  return i === 0 || d.slice(5, 7) !== prev.slice(5, 7) ? formatMonth(d).slice(0, 3) : '';
+});
+---
+
+<figure class="heatmap" data-heatmap>
+  <div class="overflow-x-auto pb-2">
+    <div
+      class="inline-grid min-w-max gap-[3px]"
+      role="img"
+      aria-label={`Activity heatmap: ${total} published entries on ${active} days in the ${weeks} weeks up to ${formatDate(today)}.`}
+    >
+      <div class="heat-months font-mono text-[10px] text-subtle" aria-hidden="true">
+        {months.map((m) => <span>{m}</span>)}
+      </div>
+      <div class="heat-grid" aria-hidden="true">
+        {
+          grid.map((week) => (
+            <div class="heat-week">
+              {week.map((cell) => (
+                <span
+                  class="heat-cell"
+                  data-level={cell.inRange ? cell.level : 'out'}
+                  data-date={cell.date}
+                  title={cell.inRange ? `${formatDate(cell.date)} — ${cell.count} ${cell.count === 1 ? 'entry' : 'entries'}` : undefined}
+                />
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <figcaption class="mt-2 flex flex-wrap items-center justify-between gap-3 text-micro text-muted">
+    <span>Counts published labs, journal entries and troubleshooting notes · Asia/Kolkata dates</span>
+    <span class="inline-flex items-center gap-1.5" aria-hidden="true">
+      Less
+      {[0, 1, 2, 3, 4].map((l) => <span class="heat-cell" data-level={l} />)}
+      More
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .heat-months,
+  .heat-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+    gap: 3px;
+  }
+  .heat-months span {
+    white-space: nowrap;
+    overflow: visible;
+    width: 11px;
+  }
+  .heat-week {
+    display: grid;
+    grid-template-rows: repeat(7, 11px);
+    gap: 3px;
+  }
+  .heat-cell {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--heat-0);
+  }
+  .heat-cell[data-level="1"] { background: var(--heat-1); }
+  .heat-cell[data-level="2"] { background: var(--heat-2); }
+  .heat-cell[data-level="3"] { background: var(--heat-3); }
+  .heat-cell[data-level="4"] { background: var(--heat-4); }
+  .heat-cell[data-level="out"] { background: transparent; }
+</style>

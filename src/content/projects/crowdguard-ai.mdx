@@ -1,0 +1,124 @@
+---
+title: CrowdGuard AI
+summary: A computer-vision prototype that counts people in video, estimates crowd density per zone, and explores how risk could be flagged — without claiming a validated safety model.
+plainSummary: Software that watches video of crowds, counts people, and highlights where an area may be getting too crowded.
+categories: [ai, software]
+status: prototype
+featured: true
+order: 1
+stack: [Python, YOLO, OpenCV, PyTorch, GRU/LSTM research, NumPy]
+repo: null
+demo: null
+started: 2026-06-01
+updated: 2026-12-01
+diagram: crowdguard
+features:
+  - { name: Frame sampling from recorded video, status: implemented }
+  - { name: YOLO-based person detection, status: implemented }
+  - { name: Per-zone counting and density estimate, status: in-progress }
+  - { name: Sequence models (GRU/LSTM) for anomaly detection, status: experimental }
+  - { name: Venue-specific risk policy engine, status: planned }
+  - { name: Independent validation of severity levels, status: planned }
+reviewed: false
+---
+
+import Diagram from '@/components/diagrams/Diagram.astro';
+
+## Project overview
+
+CrowdGuard AI is a prototype that processes recorded video of public spaces, detects people frame by frame, and turns those detections into per-zone counts and a density estimate. The longer-term research question is whether patterns over time could help an operator notice unusual crowd behaviour earlier.
+
+It is a **prototype for learning and research**. It is not a safety system, and nothing it outputs should be used to make real crowd-safety decisions.
+
+## Problem statement
+
+Event staff watching many camera feeds cannot keep a reliable mental count of how full each area is. A tool that summarises "how many people, where, and how fast is it changing" could reduce that load. The hard part is not drawing boxes around people; it is turning those boxes into a judgement about risk that is accurate, explainable and safe to rely on.
+
+## Requirements
+
+- Process recorded video at a frame rate high enough to follow movement (target: a few frames per second, not every frame).
+- Detect people with a pre-trained model and count them inside configurable zones.
+- Show the evidence behind every number: the frame and the detections it came from.
+- Keep the risk layer **separate** from detection, so venue rules can be supplied and reviewed by the people responsible for safety.
+- Never present an unvalidated risk level as fact.
+
+## Proposed solution
+
+A pipeline with three clearly separated layers:
+
+1. **Ingest** — sample frames from a video file with OpenCV.
+2. **Inference** — run YOLO person detection, then count detections per polygon zone and normalise by zone area to estimate density.
+3. **Decision** — a policy layer that compares density and its rate of change against thresholds supplied by a venue. This layer is designed but not built, because the thresholds must come from qualified people, not from me.
+
+## System architecture
+
+<Diagram id="crowdguard" />
+
+The decision layer sits behind its own boundary in the diagram on purpose: it is the part that would need approval and validation before anyone trusted it.
+
+## Technology stack
+
+- **Python** for the pipeline and experiments.
+- **OpenCV** for reading video and drawing overlays.
+- **YOLO** (pre-trained, person class only) for detection.
+- **PyTorch** for the sequence-model experiments.
+- **NumPy** for zone geometry and counting.
+
+## Implementation workflow
+
+1. Read a video file and sample frames at a fixed interval.
+2. Run detection and keep only the `person` class above a confidence threshold.
+3. Map each detection's foot point into zone polygons and count per zone.
+4. Smooth counts over a short window to reduce flicker from missed detections.
+5. Write counts plus evidence frames to disk for review.
+6. (Experimental) Feed count sequences into small GRU/LSTM models to study whether unusual changes can be flagged.
+
+## Technical decisions
+
+- **Pre-trained detector, not a custom model.** Training a detector needs labelled data I do not have; a pre-trained model lets the project focus on the pipeline and evaluation.
+- **Foot point instead of box centre** for zone membership, because the box centre of a person far from the camera can fall into the wrong zone.
+- **Rules outside the model.** Venue thresholds live in configuration, not in model weights, so they can be audited and changed by the venue.
+
+## Security considerations
+
+- Video of people is personal data. The prototype only uses recorded or public sample footage, keeps it local, and does not store face crops or identities.
+- Evidence frames should be access-controlled and deleted on a schedule in any real deployment.
+- No identification or tracking of individuals across cameras is in scope.
+
+## Performance considerations
+
+- Sampling frames instead of processing all of them is the main lever on cost.
+- Detection on CPU is slow; GPU inference or a smaller model variant is the trade-off between accuracy and speed.
+- Counting and smoothing are cheap compared to detection, so optimisation effort belongs there first.
+
+## Challenges and troubleshooting
+
+Known difficulties for this kind of system, which the evaluation has to account for:
+
+- **Occlusion.** In dense crowds people hide each other, so detection undercounts exactly when density matters most.
+- **Perspective.** People far from the camera are small and often missed; zone areas need perspective correction to make density comparable.
+- **Flicker.** A person detected in one frame and missed in the next makes raw counts jump; smoothing helps but adds delay.
+
+> Draft note: replace this section with the specific issues you hit, how you investigated them, and what fixed them.
+
+## Engineering trade-offs
+
+| Choice | Benefit | Cost |
+| --- | --- | --- |
+| Sample frames | Much cheaper to run | Can miss short events |
+| Smooth counts | Stable numbers | Slower to react |
+| Rules outside the model | Auditable, venue-owned | Needs a human process to set them |
+
+## Current implementation status
+
+Detection and frame sampling work on sample footage. Zone counting is in progress. The sequence-model work is exploratory. **The risk classification is not production-ready and has not been validated.** Any real use would require approved venue rules and independently validated severity models.
+
+## Future improvements
+
+- An evaluation set with hand-counted frames to measure counting error honestly.
+- Perspective-aware density per square metre.
+- A small operator view that always shows the evidence frame next to each number.
+
+## Repository and demonstration
+
+Repository and demo links will be added once the code is published.

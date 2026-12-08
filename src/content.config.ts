@@ -12,9 +12,12 @@ import {
 } from './data/categories';
 
 /** Calendar date in Asia/Kolkata. Kept as a string on purpose (see src/utils/dates.ts). */
-const dateString = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Use YYYY-MM-DD (Asia/Kolkata calendar date)' });
+// YAML turns bare `2026-12-08` into a Date at UTC midnight; convert it back to the same
+// calendar string so authors can write dates with or without quotes.
+const dateString = z.preprocess(
+  (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Use YYYY-MM-DD (Asia/Kolkata calendar date)' }),
+);
 
 const httpsUrl = z.url({ protocol: /^https$/, error: 'Links must be https:// URLs' });
 

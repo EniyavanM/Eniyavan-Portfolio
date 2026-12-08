@@ -1,0 +1,126 @@
+---
+title: AWS Cloud Infrastructure
+summary: A hands-on AWS build of a three-tier web architecture — VPC, load balancer, Auto Scaling, RDS, monitoring and event-driven Lambda — documented with the decisions and the troubleshooting behind it.
+plainSummary: Setting up the servers, network and monitoring a website needs on Amazon Web Services, and recording why each piece is there.
+categories: [cloud, devops]
+status: learning-lab
+featured: true
+order: 3
+stack: [AWS VPC, EC2, Nginx, ALB, Auto Scaling, RDS, IAM, CloudWatch, SNS, S3, Lambda]
+repo: null
+demo: null
+started: 2026-09-01
+updated: 2026-12-07
+diagram: aws-infra
+features:
+  - { name: Custom VPC with public and private subnets in two AZs, status: implemented }
+  - { name: EC2 instances running Nginx behind an ALB, status: implemented }
+  - { name: Auto Scaling group with health checks, status: implemented }
+  - { name: Security groups with least-privilege rules, status: implemented }
+  - { name: Amazon RDS in private subnets, status: in-progress }
+  - { name: CloudWatch alarms with SNS email alerts, status: implemented }
+  - { name: S3 upload triggering a Lambda function, status: in-progress }
+  - { name: Infrastructure as code (Terraform or CloudFormation), status: planned }
+reviewed: false
+---
+
+import Diagram from '@/components/diagrams/Diagram.astro';
+
+## Project overview
+
+A learning lab in which I build a classic three-tier web architecture on AWS by hand, then document each decision and each problem. The aim is to understand how the pieces fit — networking, compute, scaling, data, permissions and monitoring — well enough to explain and troubleshoot them.
+
+This is a **learning environment**. It has not been run under real production traffic, and I make no claim of production-grade availability.
+
+## Problem statement
+
+A single server running a website is simple, but it goes down when the server does and cannot absorb a traffic spike. The lab asks: what is the smallest set of AWS services that removes the single point of failure, keeps the database off the internet, and tells someone when something breaks?
+
+## Requirements
+
+- Public traffic enters only through a load balancer.
+- Web servers and the database are not directly reachable from the internet.
+- The web tier replaces unhealthy instances automatically.
+- Alarms notify by email when CPU or error rates cross a threshold.
+- File uploads trigger processing without a server waiting for them.
+- Stay inside the AWS Free Tier where possible, and tear resources down after each session.
+
+## Proposed solution
+
+A VPC across two Availability Zones with three subnet layers: public (load balancer), private application (EC2 + Nginx in an Auto Scaling group), and private data (RDS). CloudWatch watches the web tier and publishes alarms to SNS. An S3 bucket emits events to a Lambda function.
+
+## System architecture
+
+<Diagram id="aws-infra" />
+
+## Technology stack
+
+- **Networking:** VPC, subnets, route tables, internet gateway, NAT for outbound updates.
+- **Compute:** EC2 with Nginx, launch template, Auto Scaling group.
+- **Traffic:** Application Load Balancer with target-group health checks.
+- **Data:** Amazon RDS; S3 for objects.
+- **Operations:** CloudWatch metrics and alarms, SNS email notifications.
+- **Events:** Lambda triggered by S3.
+- **Access:** IAM roles for instances and Lambda; no access keys on servers.
+
+## Implementation workflow
+
+1. Create the VPC, subnets and route tables; verify routing with a test instance.
+2. Write a launch template that installs Nginx through user data.
+3. Create the target group and ALB; confirm health checks pass.
+4. Attach an Auto Scaling group; terminate an instance and watch it get replaced.
+5. Add security groups: ALB accepts 80/443 from anywhere; instances accept traffic only from the ALB's security group; the database only from the instances.
+6. Create the RDS instance in the data subnets.
+7. Add CloudWatch alarms and an SNS topic with email subscription.
+8. Add the S3 → Lambda event and check its logs in CloudWatch.
+
+## Technical decisions
+
+- **Security group references instead of IP ranges.** Instances allow traffic from the ALB's security group, so the rule stays correct as IPs change.
+- **IAM roles for EC2 and Lambda,** never long-lived access keys on a server.
+- **Two Availability Zones** so one zone failing does not take the site down — in design; not tested under a real zone outage.
+
+## Security considerations
+
+- Database and web servers live in private subnets.
+- Least-privilege IAM policies scoped to the exact bucket and log group.
+- No SSH open to the internet; access through Session Manager.
+- Account IDs, ARNs and IPs are removed from screenshots and notes before publishing.
+
+## Performance considerations
+
+- The ALB spreads load; Auto Scaling adds instances on sustained CPU.
+- Static files could move to S3 + CloudFront to take load off EC2.
+- RDS sizing is minimal for cost; it would be the first bottleneck under real load.
+
+## Challenges and troubleshooting
+
+Typical failure points this lab is designed to exercise:
+
+- **Health checks failing** when the target group path or port does not match what Nginx serves.
+- **Instances with no outbound internet** because a private subnet has no NAT route, so package installs in user data silently fail.
+- **Security group chains** where one missing rule blocks the whole path.
+
+> Draft note: link your real troubleshooting notes here once they are published in the Lab.
+
+## Engineering trade-offs
+
+| Choice | Benefit | Cost |
+| --- | --- | --- |
+| NAT gateway for private subnets | Instances can fetch updates | Hourly cost; tear down after sessions |
+| Hand-built in the console first | Understand every piece | Slow to rebuild; IaC planned |
+| Two AZs | Survives one zone failing (in design) | More resources to pay for |
+
+## Current implementation status
+
+The network, load balancer, Auto Scaling group and alarms are implemented in a lab account. RDS and the S3 → Lambda flow are in progress. Infrastructure as code is planned. The setup is torn down between sessions to control cost.
+
+## Future improvements
+
+- Rebuild the whole stack with Terraform so it is reproducible.
+- Add HTTPS with ACM certificates on the load balancer.
+- Put CloudFront in front for caching static assets.
+
+## Repository and demonstration
+
+Configuration and notes will be linked once they are cleaned of account-specific details.

@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { ArrowUpRight } from '@lucide/astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import { PROJECT_CATEGORY_LABELS } from '@/data/categories';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { project, headingLevel = 'h3' } = Astro.props;
+const { data } = project;
+const H = headingLevel;
+const href = `/projects/${project.id}`;
+---
+
+<article
+  class="group relative grid gap-x-8 gap-y-3 border-b border-line py-7 transition-colors md:grid-cols-12 md:py-8"
+  data-project={project.id}
+  data-categories={data.categories.join(' ')}
+>
+  <div class="md:col-span-6">
+    <p class="font-mono text-micro text-subtle">stack/{project.id}</p>
+    <H class="mt-1.5 text-h3 font-semibold">
+      <a href={href} class="no-underline after:absolute after:inset-0 hover:text-accent-strong">
+        {data.title}
+      </a>
+    </H>
+    <p class="mt-2 max-w-xl text-muted">{data.plainSummary}</p>
+  </div>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-data md:col-span-5 md:grid-cols-1 md:content-start">
+    <div>
+      <dt class="sr-only">Status</dt>
+      <dd><StatusMark status={data.status} /></dd>
+    </div>
+    <div>
+      <dt class="sr-only">Areas</dt>
+      <dd class="text-muted">{data.categories.map((c) => PROJECT_CATEGORY_LABELS[c]).join(' · ')}</dd>
+    </div>
+    <div class="col-span-2 md:col-span-1">
+      <dt class="sr-only">Technologies</dt>
+      <dd class="font-mono text-micro leading-relaxed text-muted">{data.stack.slice(0, 6).join(' · ')}</dd>
+    </div>
+  </dl>
+  <ArrowUpRight
+    size={20}
+    aria-hidden="true"
+    class="hidden self-start justify-self-end text-subtle transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent md:col-span-1 md:block"
+  />
+</article>
