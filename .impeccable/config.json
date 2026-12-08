@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "geist-708d0acfbf905a0c",
+        "createdAt": "2026-12-08T10:57:43.210Z",
+        "reason": "user confirmed: approved Geist + Geist Mono in design decisions; Astro Fonts API hashed family names"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "geist mono-5d69d6ec29828ee6",
+        "createdAt": "2026-12-08T10:57:43.353Z",
+        "reason": "user confirmed: approved Geist + Geist Mono in design decisions; Astro Fonts API hashed family names"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "geist-708d0acfbf905a0c fallback: arial",
+        "createdAt": "2026-12-08T10:57:43.520Z",
+        "reason": "user confirmed: approved Geist + Geist Mono in design decisions; Astro Fonts API hashed family names"
+      }
+    ]
+  }
+}

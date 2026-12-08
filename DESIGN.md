@@ -314,4 +314,4 @@ A scoped print system (`.resume`): white A4 sheet, hex ink `#111418` and muted `
 - **Don't** use shadows to separate surfaces; the only shadow is the resume paper sheet.
 - **Don't** round corners past 4px, except dots.
 - **Don't** convey status by colour alone.
-- **Don't** drift into dashboard clutter or terminal cosplay: no fake metrics, no blinking cursors, no green-on-black.
+- **Don't** drift into dashboard clutter or terminal cosplay: no gauges or invented metrics, no blinking cursors, no phosphor terminal screens.
