@@ -176,6 +176,9 @@ README, CLAUDE.md, `docs/architecture.md`, `docs/content-guide.md`, `docs/resume
 - `/experience` ships with a "Practical learning" timeline of placeholder entries clearly
   labelled; hidden from nav until `profile.showExperience` is true.
 
+- Production URL comes from `SITE_URL` (env) with `https://example.com` as the placeholder
+  default; the status bar shows a configurable handle, not an unowned real domain.
+
 ## Left to the builder
 
 Exact spacing scale, component breakdown, test file layout, and copy polish within the
