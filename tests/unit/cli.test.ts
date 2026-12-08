@@ -13,13 +13,17 @@ describe('slugify', () => {
 
 describe('entryPath', () => {
   it('puts labs and troubleshooting in a folder with index.mdx', () => {
-    expect(entryPath('lab', 'alb-health', '2026-12-08')).toBe('src/content/labs/alb-health/index.mdx');
+    expect(entryPath('lab', 'alb-health', '2026-12-08')).toBe(
+      'src/content/labs/alb-health/index.mdx',
+    );
     expect(entryPath('troubleshooting', 'nat', '2026-12-08')).toBe(
       'src/content/troubleshooting/nat/index.mdx',
     );
   });
   it('prefixes journal files with the date', () => {
-    expect(entryPath('learning', 'iam', '2026-12-08')).toBe('src/content/journal/2026-12-08-iam.mdx');
+    expect(entryPath('learning', 'iam', '2026-12-08')).toBe(
+      'src/content/journal/2026-12-08-iam.mdx',
+    );
   });
 });
 

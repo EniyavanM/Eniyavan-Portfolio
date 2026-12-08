@@ -1,0 +1,30 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('preview /lab shows the heatmap with activity and draft badges', async ({ page }) => {
+  await page.goto('/lab');
+  await expect(page.locator('[data-heatmap]')).toBeVisible();
+  expect(
+    await page
+      .locator(
+        '.heat-cell[data-level="1"], .heat-cell[data-level="2"], .heat-cell[data-level="3"], .heat-cell[data-level="4"]',
+      )
+      .count(),
+  ).toBeGreaterThan(0);
+  await page.goto('/lab/tasks');
+  await expect(page.locator('[data-draft-badge]').first()).toBeVisible();
+});
+
+test('preview robots.txt disallows all and pages are noindex', async ({ page, request }) => {
+  expect(await (await request.get('/robots.txt')).text()).toMatch(/Disallow:\s*\/\s*$/m);
+  await page.goto('/lab');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});
+
+test('no serious axe violations on preview /lab', async ({ page }) => {
+  await page.goto('/lab');
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(
+    violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+  ).toEqual([]);
+});
