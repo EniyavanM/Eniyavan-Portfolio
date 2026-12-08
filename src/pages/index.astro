@@ -1,18 +1,15 @@
 ---
+import Diagram from '@/components/diagrams/Diagram.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
-import StatusMark from '@/components/ui/StatusMark.astro';
 import { site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title={site.title} description={site.description}>
-  <PageHeader title="Layout check" lede="Temporary page used to verify the base layout." />
-  <div class="container-page flex flex-wrap gap-6 py-12 text-data">
-    <StatusMark status="completed" />
-    <StatusMark status="in-development" />
-    <StatusMark status="planned" />
-    <StatusMark status="prototype" />
-    <StatusMark status="learning-lab" />
-    <StatusMark status="blocked" />
+  <PageHeader title="Diagram check" lede="Temporary page used to verify diagrams." />
+  <div class="container-page py-8">
+    <Diagram id="aws-infra" />
+    <Diagram id="crowdguard" />
+    <Diagram id="daymark" />
   </div>
 </BaseLayout>

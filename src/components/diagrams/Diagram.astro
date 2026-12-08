@@ -1,0 +1,165 @@
+---
+import { diagrams } from '@/data/diagrams';
+import {
+  arrowHead,
+  autoRoute,
+  labelPoint,
+  type Point,
+  rectOf,
+  toPath,
+  validateDiagram,
+} from '@/utils/diagram-geometry';
+
+interface Props {
+  id: string;
+  /** Show the title + description caption under the figure. */
+  caption?: boolean;
+}
+
+const { id, caption = true } = Astro.props;
+const spec = diagrams[id];
+if (!spec) throw new Error(`Unknown diagram "${id}". Add it to src/data/diagrams.ts.`);
+validateDiagram(spec);
+
+const byId = new Map(spec.nodes.map((n) => [n.id, n]));
+const edges = spec.edges.map((e) => {
+  const from = byId.get(e.from);
+  const to = byId.get(e.to);
+  if (!from || !to) throw new Error(`Diagram "${id}": broken edge ${e.from} → ${e.to}`);
+  const points: Point[] = e.points ?? autoRoute(rectOf(from), rectOf(to));
+  return { ...e, points, fromLabel: from.label, toLabel: to.label, mid: labelPoint(points) };
+});
+const titleId = `dg-${id}-title`;
+const descId = `dg-${id}-desc`;
+const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
+---
+
+<figure class="not-prose my-10" data-diagram={id}>
+  <div class="overflow-x-auto rounded-sm border border-line bg-bg" tabindex="0" role="region" aria-label={`${spec.title} (scrollable)`}>
+    <svg
+      viewBox={`0 0 ${spec.width} ${spec.height}`}
+      class="blueprint block h-auto w-full min-w-[680px]"
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+    >
+      <title id={titleId}>{spec.title}</title>
+      <desc id={descId}>{spec.description}</desc>
+
+      {
+        spec.groups.map((g) => (
+          <g>
+            <rect
+              x={g.x}
+              y={g.y}
+              width={g.w}
+              height={g.h}
+              rx="4"
+              class:list={[
+                g.tone === 'boundary' ? 'fill-surface/60 stroke-line-strong' : 'fill-none stroke-line-strong',
+              ]}
+              stroke-width="1"
+              stroke-dasharray={g.tone === 'boundary' ? undefined : '4 4'}
+            />
+            <text x={g.x + 10} y={g.y + 18} class="fill-muted font-mono text-[10.5px]">
+              {g.label}
+            </text>
+          </g>
+        ))
+      }
+
+      {
+        edges.map((e) => (
+          <g class="text-muted">
+            <path
+              d={toPath(e.points)}
+              fill="none"
+              class="stroke-current"
+              stroke-width="1.25"
+              stroke-dasharray={e.dashed ? '5 4' : undefined}
+            />
+            <polygon points={arrowHead(e.points)} class="fill-current" />
+            {e.label && (
+              <g>
+                <rect
+                  x={e.mid[0] - e.label.length * 3.4 - 6}
+                  y={e.mid[1] - 9}
+                  width={e.label.length * 6.8 + 12}
+                  height="18"
+                  rx="2"
+                  class="fill-bg"
+                />
+                <text x={e.mid[0]} y={e.mid[1] + 3.5} text-anchor="middle" class="fill-muted font-mono text-[10.5px]">
+                  {e.label}
+                </text>
+              </g>
+            )}
+          </g>
+        ))
+      }
+
+      {
+        spec.nodes.map((n) => {
+          const r = rectOf(n);
+          const dashed = n.state === 'planned' || n.state === 'experimental';
+          return (
+            <g>
+              <rect
+                x={r.x}
+                y={r.y}
+                width={r.w}
+                height={r.h}
+                rx={n.kind === 'actor' ? r.h / 2 : 3}
+                class:list={['fill-bg', dashed ? 'stroke-line-strong' : 'stroke-fg/70']}
+                stroke-width="1.25"
+                stroke-dasharray={dashed ? '5 4' : undefined}
+              />
+              {n.kind === 'store' && (
+                <line x1={r.x} x2={r.x + r.w} y1={r.y + 7} y2={r.y + 7} class="stroke-line-strong" stroke-width="1" />
+              )}
+              <text
+                x={r.x + r.w / 2}
+                y={r.y + r.h / 2 - (n.sub ? 4 : -4)}
+                text-anchor="middle"
+                class:list={['font-sans text-[13px] font-medium', dashed ? 'fill-muted' : 'fill-fg']}
+              >
+                {n.label}
+              </text>
+              {(n.sub || dashed) && (
+                <text
+                  x={r.x + r.w / 2}
+                  y={r.y + r.h / 2 + 13}
+                  text-anchor="middle"
+                  class="fill-muted font-mono text-[10.5px]"
+                >
+                  {[n.sub, dashed ? stateWord[n.state as 'planned' | 'experimental'] : null].filter(Boolean).join(' · ')}
+                </text>
+              )}
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+  {
+    caption && (
+      <figcaption class="mt-3 max-w-[70ch] text-data text-muted">
+        <span class="font-medium text-fg">{spec.title}.</span> Dashed outlines mark planned or experimental parts.
+      </figcaption>
+    )
+  }
+  <details class="mt-2 text-data text-muted">
+    <summary class="cursor-pointer select-none hover:text-fg">Text description of this diagram</summary>
+    <p class="mt-2 max-w-[70ch]">{spec.description}</p>
+    <ul class="mt-2 list-disc pl-5">
+      {
+        edges.map((e) => (
+          <li>
+            {e.fromLabel} → {e.toLabel}
+            {e.label ? ` (${e.label})` : ''}
+            {e.dashed ? ' — planned or experimental' : ''}
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</figure>
