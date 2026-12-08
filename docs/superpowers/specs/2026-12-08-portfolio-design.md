@@ -179,6 +179,84 @@ README, CLAUDE.md, `docs/architecture.md`, `docs/content-guide.md`, `docs/resume
 - Production URL comes from `SITE_URL` (env) with `https://example.com` as the placeholder
   default; the status bar shows a configurable handle, not an unowned real domain.
 
+## Addendum (approved 2026-12-08): Living Engineering Portfolio
+
+Owner approved all builder's calls above and added a "living" layer the owner updates daily.
+
+### Sections and routes (all under one nav item, **Lab**)
+
+| Route | Purpose |
+|---|---|
+| `/lab` | Hub: activity summary + heatmap, latest entries, links to sub-sections |
+| `/lab/tasks`, `/lab/tasks/[slug]` | Engineering Lab tasks (AWS, Docker, Linux, networking, CI/CD, security, software) |
+| `/lab/journal`, `/lab/journal/[slug]` | Daily learning journal |
+| `/lab/troubleshooting`, `/lab/troubleshooting/[slug]` | Troubleshooting knowledge base |
+| `/lab/roadmap` | Learning roadmap: Learning now · Practicing · Planned · Completed, linked to evidence |
+| `/lab/activity` | Full activity heatmap + metrics + accessible table alternative |
+
+Plain-language labels for recruiters: "Hands-on labs", "Learning journal", "Troubleshooting
+notes", "Roadmap", "Activity". Progressive disclosure: list pages show a one-paragraph summary
+and key facts; detail pages hold full engineering documentation.
+
+### Content collections (Zod-validated)
+
+- `labs` (folder per entry, MDX, co-located screenshots via `image()`): title, summary, date
+  (`YYYY-MM-DD`, IST), category, tags, status (completed · in-progress · blocked), objective,
+  outcome?, architecture? (diagram id), related projects/journal/troubleshooting, draft.
+  Body template headings: Objective · Architecture · Steps · Commands · Errors · Root cause ·
+  Solution · Verification · Lessons learned.
+- `journal` (flat MDX `YYYY-MM-DD-topic.mdx`): date, title, topics, category, summary,
+  applied (practical application), mistakes?, references[{title,url}], relatedLabs, draft.
+- `troubleshooting`: title, date, category, tags, symptom, environment (sanitized), severity
+  (learning-impact wording, not prod incident), resolved, relatedLabs, draft. Body: Symptom ·
+  Investigation · Root cause · Solution · Verification · Prevention.
+- `roadmap` (YAML file via `file()` loader): topic, category, stage, note, evidence
+  (`reference()` to labs/journal/troubleshooting/projects). Evidence links render only if the
+  target is published.
+
+### Activity metrics (computed at build time, never stored)
+
+- Source: published `labs`, `journal`, `troubleshooting` entries only. Dates are calendar dates
+  in **Asia/Kolkata**; "today" is computed in Asia/Kolkata at build time.
+- Metrics: completed lab tasks (status = completed), active learning days (distinct dates
+  with ≥1 entry), current streak (consecutive days ending today or yesterday, as of build),
+  longest streak, topics explored (distinct normalized tags/topics).
+- Heatmap: last 53 weeks, static HTML/SVG (no client JS), 5 intensity steps of the accent,
+  each cell with an accessible label; a table alternative on `/lab/activity`; labelled
+  "as of <build date> IST". No fabricated numbers: zero entries → an honest empty state.
+- Pure functions in `src/utils/activity.ts`, unit-tested with Vitest (timezone edges,
+  streaks, draft exclusion).
+- Freshness: Cloudflare Pages rebuilds on every push. Optional daily rebuild via a Pages
+  deploy hook called from a scheduled GitHub Action is documented but **not enabled**
+  (needs the owner's secret).
+
+### Drafts and content modes
+
+- New content defaults to `draft: true`.
+- `production` build (default): drafts excluded from pages, nav, sitemap, RSS, search index
+  and activity metrics.
+- `preview` mode (`astro dev`, or `SHOW_DRAFTS=true` build): drafts included with a visible
+  "Draft" badge; the whole site is `noindex`, robots disallows all, no sitemap.
+- All test-data labs/journal/troubleshooting/writing ship as drafts, so production shows
+  honest empty states and hides Lab from nav until real entries are published.
+- Playwright runs against both a production build (exclusion, SEO, core pages) and a preview
+  build (rendering of Lab sections with sample data).
+
+### Publishing CLI
+
+`pnpm new:lab`, `pnpm new:learning`, `pnpm new:troubleshooting` (Node scripts, no extra
+deps): prompt for title/category/tags, compute today's IST date, create the file from a
+template with `draft: true`, refuse to overwrite. `pnpm content:scan` checks non-draft
+content for secrets and internal details (AWS keys, account IDs, private IPs, tokens, emails
+other than the configured public one, ARNs) and fails CI; it warns on drafts.
+
+### Design extension
+
+Same Control Plane language: lab entries read as "runs" with status markers; troubleshooting
+entries as "incident notes" with symptom → root cause → fix; roadmap as a four-lane board
+that collapses to a list on mobile. Workspace feel, not a monitoring wall: at most one
+heatmap per page, no gauges, no live counters.
+
 ## Left to the builder
 
 Exact spacing scale, component breakdown, test file layout, and copy polish within the
