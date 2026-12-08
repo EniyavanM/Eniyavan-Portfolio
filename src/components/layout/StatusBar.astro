@@ -1,0 +1,41 @@
+---
+import { profile } from '@/data/profile';
+import { contentMode } from '@/data/site';
+import { getBuildInfo } from '@/utils/build-info';
+import { formatDate } from '@/utils/dates';
+
+const build = getBuildInfo();
+---
+
+<div class="border-b border-line bg-surface text-muted">
+  <div
+    class="container-page flex h-8 items-center gap-x-4 font-mono text-micro tabular"
+    aria-label="Site build information"
+    role="group"
+  >
+    <span class="text-fg">{profile.handle}</span>
+    <span class="hidden sm:inline" title="Nearest AWS region (cosmetic label)">{profile.region}</span>
+    <span>
+      <span class="sr-only">Build commit </span><span aria-hidden="true">build </span><span
+        class="text-fg"
+        data-build-sha>{build.sha}</span
+      >
+    </span>
+    <span class="hidden md:inline">
+      <span aria-hidden="true">built </span><span class="sr-only">Built on </span><time
+        datetime={build.builtAt}>{formatDate(build.builtAt)}</time
+      > IST
+    </span>
+    {
+      contentMode === 'preview' && (
+        <span class="rounded-xs border border-warn px-1.5 text-warn">preview · drafts visible</span>
+      )
+    }
+    <span class="ml-auto hidden items-center gap-2 sm:inline-flex">
+      <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" class="text-accent">
+        <circle cx="4" cy="4" r="3" fill="currentColor"></circle>
+      </svg>
+      {profile.availability}
+    </span>
+  </div>
+</div>

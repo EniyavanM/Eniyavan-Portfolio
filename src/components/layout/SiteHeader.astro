@@ -1,0 +1,140 @@
+---
+import { Menu, Moon, Sun, X } from '@lucide/astro';
+import { getNavItems } from '@/data/navigation';
+import { profile } from '@/data/profile';
+import { getNavVisibility } from '@/utils/content';
+
+const items = getNavItems(await getNavVisibility());
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-bg" data-site-header>
+  <div class="container-page flex h-16 items-center gap-6">
+    <a
+      href="/"
+      class="group mr-auto inline-flex items-center gap-3 rounded-xs text-fg no-underline"
+      aria-label={`${profile.name} — home`}
+    >
+      <span
+        class="grid size-8 place-items-center rounded-xs border border-line-strong font-mono text-data font-medium transition-colors duration-200 group-hover:border-accent group-hover:text-accent-strong"
+        aria-hidden="true">{profile.initials}</span
+      >
+      <span class="text-[0.9375rem] font-semibold tracking-tight">{profile.name}</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class="relative rounded-xs px-3 py-2 text-[0.9375rem] text-muted no-underline transition-colors duration-150 hover:text-fg aria-[current=page]:text-fg aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-[13px] aria-[current=page]:after:h-px aria-[current=page]:after:bg-accent"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="grid size-9 place-items-center rounded-xs border border-line text-muted transition-colors hover:border-line-strong hover:text-fg"
+      data-theme-toggle
+      aria-label="Use dark theme"
+      aria-pressed="false"
+    >
+      <Sun size={16} class="hidden dark:block" aria-hidden="true" />
+      <Moon size={16} class="block dark:hidden" aria-hidden="true" />
+    </button>
+
+    <button
+      type="button"
+      class="grid size-9 place-items-center rounded-xs border border-line text-fg lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      data-menu-toggle
+    >
+      <span class="sr-only" data-menu-label>Open menu</span>
+      <Menu size={18} aria-hidden="true" data-icon-open />
+      <X size={18} aria-hidden="true" class="hidden" data-icon-close />
+    </button>
+  </div>
+
+  <nav
+    id="mobile-nav"
+    aria-label="Primary mobile"
+    class="hidden border-t border-line bg-bg lg:hidden"
+    data-mobile-nav
+  >
+    <ul class="container-page divide-y divide-line py-2">
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="flex items-baseline justify-between py-3.5 text-lg text-fg no-underline aria-[current=page]:text-accent-strong"
+            >
+              <span>{item.label}</span>
+              <span class="font-mono text-micro text-subtle">/{item.key}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const syncThemeButton = () => {
+    const dark = root.dataset.theme === 'dark';
+    themeBtn?.setAttribute('aria-pressed', String(dark));
+    themeBtn?.setAttribute('aria-label', dark ? 'Use light theme' : 'Use dark theme');
+  };
+  syncThemeButton();
+  themeBtn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* storage unavailable: theme still applies for this page */
+    }
+    syncThemeButton();
+  });
+
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  const label = menuBtn?.querySelector('[data-menu-label]');
+  const iconOpen = menuBtn?.querySelector('[data-icon-open]');
+  const iconClose = menuBtn?.querySelector('[data-icon-close]');
+
+  const setMenu = (open: boolean, returnFocus = false) => {
+    if (!menuBtn || !panel) return;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('hidden', !open);
+    iconOpen?.classList.toggle('hidden', open);
+    iconClose?.classList.toggle('hidden', !open);
+    if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+    if (open) panel.querySelector<HTMLAnchorElement>('a')?.focus();
+    else if (returnFocus) menuBtn.focus();
+  };
+
+  menuBtn?.addEventListener('click', () => {
+    setMenu(menuBtn.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') setMenu(false, true);
+  });
+  window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => {
+    if (e.matches) setMenu(false);
+  });
+</script>

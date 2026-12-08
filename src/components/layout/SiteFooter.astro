@@ -1,0 +1,102 @@
+---
+import { Mail } from '@lucide/astro';
+import BrandIcon from '@/components/ui/BrandIcon.astro';
+import { getNavItems } from '@/data/navigation';
+import { profile } from '@/data/profile';
+import { getBuildInfo } from '@/utils/build-info';
+import { getNavVisibility } from '@/utils/content';
+import { formatDate } from '@/utils/dates';
+import { isPlaceholder } from '@/utils/placeholders';
+
+const items = getNavItems(await getNavVisibility());
+const build = getBuildInfo();
+const year = build.builtAt.slice(0, 4);
+const contacts = [
+  !isPlaceholder(profile.email) && {
+    label: 'Email',
+    value: profile.email as string,
+    href: `mailto:${profile.email}`,
+    icon: 'mail' as const,
+  },
+  !isPlaceholder(profile.links.github) && {
+    label: 'GitHub',
+    value: (profile.links.github as string).replace(/^https:\/\/(www\.)?/, ''),
+    href: profile.links.github as string,
+    icon: 'github' as const,
+  },
+  !isPlaceholder(profile.links.linkedin) && {
+    label: 'LinkedIn',
+    value: (profile.links.linkedin as string).replace(/^https:\/\/(www\.)?/, ''),
+    href: profile.links.linkedin as string,
+    icon: 'linkedin' as const,
+  },
+].filter((c): c is Exclude<typeof c, false> => Boolean(c));
+---
+
+<footer class="mt-32 border-t border-line">
+  <div class="container-page grid gap-12 py-16 md:grid-cols-12">
+    <div class="md:col-span-5">
+      <p class="text-h3 font-semibold tracking-tight">{profile.name}</p>
+      <p class="mt-2 max-w-sm text-muted">{profile.designation}</p>
+      <p class="mt-6 inline-flex items-center gap-2 text-data text-muted">
+        <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" class="text-accent">
+          <circle cx="4" cy="4" r="3" fill="currentColor"></circle>
+        </svg>
+        {profile.availability}
+      </p>
+    </div>
+
+    <nav aria-label="Footer" class="md:col-span-3">
+      <h2 class="text-data font-medium text-muted">Site</h2>
+      <ul class="mt-4 space-y-2.5">
+        {
+          items.map((item) => (
+            <li>
+              <a href={item.href} class="text-fg no-underline hover:text-accent-strong">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="md:col-span-4">
+      <h2 class="text-data font-medium text-muted">Reach me</h2>
+      {
+        contacts.length > 0 ? (
+          <ul class="mt-4 space-y-2.5">
+            {contacts.map((c) => (
+              <li>
+                <a
+                  href={c.href}
+                  class="inline-flex items-center gap-2.5 text-fg no-underline hover:text-accent-strong"
+                  {...(c.icon === 'mail' ? {} : { rel: 'me noopener noreferrer', target: '_blank' })}
+                >
+                  {c.icon === 'mail' ? <Mail size={16} aria-hidden="true" /> : <BrandIcon name={c.icon} />}
+                  <span class="sr-only">{c.label}: </span>
+                  <span>{c.value}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mt-4 max-w-xs text-muted">
+            Contact links appear here once they are configured in <code class="text-data">src/data/profile.ts</code>.
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div
+      class="container-page flex flex-wrap items-center gap-x-6 gap-y-1 py-5 font-mono text-micro text-subtle tabular"
+    >
+      <span>© {year} {profile.name}</span>
+      <span>build {build.sha}</span>
+      <span>built <time datetime={build.builtAt}>{formatDate(build.builtAt)}</time> IST</span>
+      <span class="sm:ml-auto">Static site · no trackers · no cookies</span>
+    </div>
+  </div>
+</footer>

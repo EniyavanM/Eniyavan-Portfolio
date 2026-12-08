@@ -1,0 +1,22 @@
+---
+import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  lede?: string;
+  crumbs?: Crumb[];
+  /** Adds the blueprint plane behind the header. */
+  plane?: boolean;
+}
+const { title, lede, crumbs, plane = true } = Astro.props;
+---
+
+<header class:list={['relative border-b border-line', plane && 'overflow-hidden']}>
+  {plane && <div class="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />}
+  <div class="container-page relative pt-14 pb-12 md:pt-20 md:pb-16">
+    {crumbs && <Breadcrumbs items={crumbs} />}
+    <h1 class="mt-5 max-w-4xl text-h1 font-semibold">{title}</h1>
+    {lede && <p class="mt-5 max-w-2xl text-lede text-muted">{lede}</p>}
+    <slot />
+  </div>
+</header>

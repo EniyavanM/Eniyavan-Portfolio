@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg{fill:#f9f9f7}.fg{fill:#16191d}.ln{stroke:#16191d}.ac{fill:#1f7a68}
+    @media (prefers-color-scheme: dark){.bg{fill:#0e1013}.fg{fill:#eeeeea}.ln{stroke:#eeeeea}.ac{fill:#5fd3b3}}
+  </style>
+  <rect class="bg" width="32" height="32" rx="5"/>
+  <rect class="ln" x="4.5" y="4.5" width="23" height="23" rx="2.5" fill="none" stroke-width="1.5"/>
+  <path class="fg" d="M9 10h7v2.2h-4.6v2.6h4.2V17h-4.2v2.8H16V22H9zM17.6 10h2.5l2 6.3 2-6.3h2.4V22h-2.2v-7.6L22.1 22h-1.1l-2.2-7.6V22h-1.2z"/>
+  <circle class="ac" cx="24.5" cy="7.5" r="2"/>
+</svg>

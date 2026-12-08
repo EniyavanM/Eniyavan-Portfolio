@@ -1,0 +1,67 @@
+---
+import { Font } from 'astro:assets';
+import Seo, { type SeoProps } from '@/components/layout/Seo.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
+import StatusBar from '@/components/layout/StatusBar.astro';
+import '@/styles/global.css';
+
+type Props = SeoProps & {
+  /** Hide site chrome (used by print-only resume and OG renders). */
+  bare?: boolean;
+};
+
+const { bare = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <!-- Sets the theme before first paint to avoid a flash. -->
+    <script is:inline>
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch {}
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Writing — Eniyavan M." href="/rss.xml" />
+    <Seo {...seo} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-bg text-fg">
+    {
+      bare ? (
+        <slot />
+      ) : (
+        <>
+          <a
+            href="#main"
+            class="sr-only-focusable fixed top-2 left-2 z-50 rounded-xs bg-accent-fill px-3 py-2 text-on-accent"
+          >
+            Skip to content
+          </a>
+          <StatusBar />
+          <SiteHeader />
+          <main id="main" tabindex="-1" class="flex-1 outline-none">
+            <slot />
+          </main>
+          <SiteFooter />
+        </>
+      )
+    }
+  </body>
+</html>

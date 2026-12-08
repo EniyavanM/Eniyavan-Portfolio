@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'md' | 'lg';
+};
+
+const { href, variant = 'primary', size = 'md', class: className, ...rest } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+
+<a
+  href={href}
+  class:list={[
+    'group inline-flex items-center justify-center gap-2 rounded-xs font-medium no-underline transition-[background-color,border-color,color,transform] duration-200 ease-[var(--ease-out-expo)] active:translate-y-px',
+    size === 'lg' ? 'h-12 px-5 text-[0.9875rem]' : 'h-10 px-4 text-[0.9375rem]',
+    variant === 'primary' &&
+      'bg-accent-fill text-on-accent hover:bg-accent-strong dark:hover:bg-accent-strong',
+    variant === 'secondary' && 'border border-line-strong text-fg hover:border-fg',
+    variant === 'ghost' && 'px-2 text-fg hover:text-accent-strong',
+    className,
+  ]}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  {...rest}
+>
+  <slot />
+</a>
