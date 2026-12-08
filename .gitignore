@@ -1,0 +1,30 @@
+# build output
+dist/
+dist-preview/
+.astro/
+
+# dependencies
+node_modules/
+
+# test output
+playwright-report/
+test-results/
+blob-report/
+.lighthouse/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# agent scratch
+.superpowers/
