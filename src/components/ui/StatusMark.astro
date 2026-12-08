@@ -1,0 +1,99 @@
+---
+/**
+ * Status = authored SVG shape + text label. Never colour alone.
+ * Shapes: filled disc (done/live), half disc (in progress), ring (planned),
+ * diamond (experimental / prototype), square (learning lab), slashed ring (blocked).
+ */
+export type Status =
+  | 'completed'
+  | 'in-development'
+  | 'prototype'
+  | 'learning-lab'
+  | 'implemented'
+  | 'in-progress'
+  | 'planned'
+  | 'experimental'
+  | 'blocked'
+  | 'learning'
+  | 'practicing'
+  | 'applied';
+
+interface Props {
+  status: Status;
+  /** Hide the text label (only when the label is rendered elsewhere next to it). */
+  iconOnly?: boolean;
+  class?: string;
+}
+
+const LABELS: Record<Status, string> = {
+  completed: 'Completed',
+  'in-development': 'In development',
+  prototype: 'Prototype',
+  'learning-lab': 'Learning lab',
+  implemented: 'Implemented',
+  'in-progress': 'In progress',
+  planned: 'Planned',
+  experimental: 'Experimental',
+  blocked: 'Blocked',
+  learning: 'Learning now',
+  practicing: 'Practicing',
+  applied: 'Applied in projects',
+};
+
+type Shape = 'disc' | 'half' | 'ring' | 'diamond' | 'square' | 'blocked';
+const SHAPES: Record<Status, Shape> = {
+  completed: 'disc',
+  implemented: 'disc',
+  applied: 'disc',
+  'in-development': 'half',
+  'in-progress': 'half',
+  practicing: 'half',
+  learning: 'half',
+  planned: 'ring',
+  prototype: 'diamond',
+  experimental: 'diamond',
+  'learning-lab': 'square',
+  blocked: 'blocked',
+};
+
+const { status, iconOnly = false, class: className } = Astro.props;
+const shape = SHAPES[status];
+const label = LABELS[status];
+const live = shape === 'disc' || shape === 'half';
+---
+
+<span class:list={['inline-flex items-center gap-1.5 whitespace-nowrap', className]} data-status={status}>
+  <svg
+    viewBox="0 0 12 12"
+    width="12"
+    height="12"
+    aria-hidden="true"
+    class:list={['shrink-0', live ? 'text-accent' : 'text-muted']}
+  >
+    {shape === 'disc' && <circle cx="6" cy="6" r="4.5" fill="currentColor" />}
+    {
+      shape === 'half' && (
+        <>
+          <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M6 1.75a4.25 4.25 0 0 1 0 8.5z" fill="currentColor" />
+        </>
+      )
+    }
+    {shape === 'ring' && <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />}
+    {
+      shape === 'diamond' && (
+        <path d="M6 1.4 10.6 6 6 10.6 1.4 6z" fill="none" stroke="currentColor" stroke-width="1.5" />
+      )
+    }
+    {shape === 'square' && <rect x="2" y="2" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />}
+    {
+      shape === 'blocked' && (
+        <>
+          <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M3 9 9 3" stroke="currentColor" stroke-width="1.5" />
+        </>
+      )
+    }
+  </svg>
+  {iconOnly ? <span class="sr-only">{label}</span> : <span>{label}</span>}
+</span>

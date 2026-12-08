@@ -1,1 +1,299 @@
 @import "tailwindcss";
+@import "./prose.css";
+
+/* Theme switch is attribute-driven so the inline head script can set it before paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------
+   Control plane tokens
+   Neutral fields + one teal-green signal. All pairs checked for WCAG AA
+   (see docs/design-system.md for measured ratios).
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bg: oklch(0.985 0.002 95);
+  --surface: oklch(0.965 0.003 95);
+  --surface-2: oklch(0.94 0.004 95);
+  --fg: oklch(0.2 0.01 255);
+  --fg-muted: oklch(0.42 0.012 255);
+  --fg-subtle: oklch(0.5 0.01 255);
+  --line: oklch(0.885 0.005 255);
+  --line-strong: oklch(0.78 0.008 255);
+  --grid: oklch(0.925 0.005 255);
+  --accent: oklch(0.47 0.1 172);
+  --accent-strong: oklch(0.4 0.09 172);
+  --accent-fill: oklch(0.47 0.1 172);
+  --on-accent: oklch(0.99 0.005 172);
+  --accent-soft: oklch(0.94 0.035 172);
+  --accent-line: oklch(0.75 0.08 172);
+  --warn: oklch(0.5 0.12 65);
+  --heat-0: var(--surface-2);
+  --heat-1: oklch(0.86 0.06 172);
+  --heat-2: oklch(0.72 0.1 172);
+  --heat-3: oklch(0.57 0.11 172);
+  --heat-4: oklch(0.42 0.095 172);
+  --shadow: 0 1px 2px oklch(0.2 0.01 255 / 0.06), 0 8px 24px -12px oklch(0.2 0.01 255 / 0.18);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.16 0.006 255);
+  --surface: oklch(0.19 0.007 255);
+  --surface-2: oklch(0.225 0.008 255);
+  --fg: oklch(0.95 0.004 95);
+  --fg-muted: oklch(0.76 0.008 255);
+  --fg-subtle: oklch(0.66 0.008 255);
+  --line: oklch(0.27 0.007 255);
+  --line-strong: oklch(0.36 0.009 255);
+  --grid: oklch(0.205 0.007 255);
+  --accent: oklch(0.8 0.12 170);
+  --accent-strong: oklch(0.86 0.11 170);
+  --accent-fill: oklch(0.8 0.12 170);
+  --on-accent: oklch(0.17 0.02 172);
+  --accent-soft: oklch(0.25 0.04 172);
+  --accent-line: oklch(0.5 0.08 172);
+  --warn: oklch(0.8 0.12 75);
+  --heat-0: var(--surface-2);
+  --heat-1: oklch(0.34 0.06 172);
+  --heat-2: oklch(0.48 0.09 172);
+  --heat-3: oklch(0.64 0.11 171);
+  --heat-4: oklch(0.8 0.12 170);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -16px oklch(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-warn: var(--warn);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-display: clamp(2.6rem, 1.1rem + 5.6vw, 6rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.04em;
+  --text-h1: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h2: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: 1.1875rem;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.01em;
+  --text-lede: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem);
+  --text-lede--line-height: 1.55;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+  --text-data: 0.8125rem;
+  --text-data--line-height: 1.45;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-panel: var(--shadow);
+}
+
+/* ------------------------------------------------------------------
+   Base + browser surfaces
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--line-strong) transparent;
+    scroll-padding-top: 5rem;
+    hanging-punctuation: first;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    caret-color: var(--accent);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Cross-document view transitions: zero-JS page transitions in supporting browsers. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+/* ------------------------------------------------------------------
+   Signature materials
+   ------------------------------------------------------------------ */
+@utility blueprint {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+@utility blueprint-fade {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@utility measure {
+  max-width: 68ch;
+}
+
+@utility hairline {
+  border-color: var(--line);
+}
+
+/* Link treatment used in prose and inline references. */
+@utility link {
+  color: var(--fg);
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent-line);
+  transition: text-decoration-color 160ms var(--ease-out-expo), color 160ms var(--ease-out-expo);
+  &:hover {
+    text-decoration-color: var(--accent);
+    color: var(--accent-strong);
+  }
+}
+
+@utility sr-only-focusable {
+  &:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes packet {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes stage-on {
+  from {
+    border-color: var(--line);
+    color: var(--fg-muted);
+  }
+  to {
+    border-color: var(--accent-line);
+    color: var(--fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+

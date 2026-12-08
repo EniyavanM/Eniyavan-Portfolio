@@ -50,10 +50,9 @@ export default defineConfig({
     },
   ],
   markdown: {
-    shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark-dimmed' },
-      wrap: false,
-    },
+    // Prism emits class names (themed from our tokens in prose.css); Shiki's inline
+    // styles would require 'unsafe-inline' and break the hashed CSP.
+    syntaxHighlight: 'prism',
   },
   security: {
     csp: true,
