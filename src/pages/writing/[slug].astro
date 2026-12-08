@@ -1,0 +1,55 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import EvidenceLinks from '@/components/lab/EvidenceLinks.astro';
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import DocLayout from '@/layouts/DocLayout.astro';
+import { getVisible } from '@/utils/content';
+import { formatDate, readingMinutes } from '@/utils/dates';
+import { articleJsonLd, breadcrumbJsonLd } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  const posts = await getVisible('writing');
+  return posts.map((post) => {
+    const related = posts
+      .filter((p) => p.id !== post.id)
+      .map((p) => ({ p, shared: p.data.tags.filter((t) => post.data.tags.includes(t)).length }))
+      .filter((r) => r.shared > 0)
+      .sort((a, b) => b.shared - a.shared)
+      .slice(0, 3)
+      .map((r) => ({ label: r.p.data.title, href: `/writing/${r.p.id}` }));
+    return { params: { slug: post.id }, props: { post, related } };
+  });
+}
+const { post, related } = Astro.props as {
+  post: CollectionEntry<'writing'>;
+  related: { label: string; href: string }[];
+};
+const { data } = post;
+const { Content, headings } = await render(post);
+const url = new URL(`/writing/${post.id}`, Astro.site).href;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Writing', href: '/writing' },
+  { label: data.title, href: `/writing/${post.id}` },
+];
+---
+
+<DocLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  publishedTime={data.date}
+  modifiedTime={data.updated}
+  heading={data.title}
+  lede={data.description}
+  crumbs={crumbs}
+  headings={headings}
+  jsonLd={[articleJsonLd({ ...data, url }), breadcrumbJsonLd(crumbs)]}
+>
+  <p slot="meta" class="mt-6 font-mono text-micro text-muted">
+    <time datetime={data.date}>{formatDate(data.date)}</time> · {readingMinutes(post.body ?? '')} min read{data.tags.length > 0 && ` · ${data.tags.join(', ')}`}
+  </p>
+  <DraftBadge slot="before" draft={data.draft} class="mb-8" />
+  <Content />
+  <EvidenceLinks slot="after" title="Related articles" links={related} />
+</DocLayout>

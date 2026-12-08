@@ -1,0 +1,53 @@
+---
+import Button from '@/components/ui/Button.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { profile } from '@/data/profile';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { isPlaceholder } from '@/utils/placeholders';
+import { personJsonLd } from '@/utils/seo';
+
+const edu = profile.education;
+---
+
+<BaseLayout title="About" description={`About ${profile.name}: an entry-level engineer focused on software development, cloud infrastructure and DevOps.`} type="profile" jsonLd={[personJsonLd(profile)]}>
+  <PageHeader title="About" lede={profile.plainIntro} crumbs={[{ label: 'Home', href: '/' }, { label: 'About', href: '/about' }]} />
+  <div class="container-page mt-14 grid gap-14 lg:grid-cols-12">
+    <div class="prose-doc lg:col-span-7">
+      <p>
+        I am {profile.name}, an aspiring software developer and cloud &amp; DevOps engineer. I like the point where
+        code meets infrastructure: writing an application, then working out how it is deployed, secured, monitored and
+        fixed when it breaks.
+      </p>
+      <p>
+        I am early in my career, so this site is built to show evidence rather than claims. Projects are written as case
+        studies that separate what is built from what is planned, and the Lab records hands-on tasks, daily learning and
+        real troubleshooting, dated as it happens.
+      </p>
+      <h2>What I am looking for</h2>
+      <p>{profile.availability}. I want a team where I can ship, be reviewed, and learn how production systems are really run.</p>
+      <h2>How I work</h2>
+      <ul>
+        <li>I write down decisions and their trade-offs, not just the result.</li>
+        <li>I verify fixes with a test or a command, and I say so when something is unverified.</li>
+        <li>I keep security in the design from the start: least privilege, no secrets in code.</li>
+      </ul>
+    </div>
+    <aside class="lg:col-span-4 lg:col-start-9">
+      <dl class="divide-y divide-line border-y border-line text-data">
+        <div class="py-3"><dt class="text-muted">Roles</dt><dd class="mt-1">{profile.roles.join(', ')}</dd></div>
+        <div class="py-3"><dt class="text-muted">Level</dt><dd class="mt-1">Entry-level</dd></div>
+        {!isPlaceholder(profile.location) && <div class="py-3"><dt class="text-muted">Location</dt><dd class="mt-1">{profile.location}</dd></div>}
+        {
+          edu && !isPlaceholder(edu.institution) && (
+            <div class="py-3"><dt class="text-muted">Education</dt><dd class="mt-1">{edu.degree}, {edu.institution} ({edu.period})</dd></div>
+          )
+        }
+        <div class="py-3"><dt class="text-muted">Time zone</dt><dd class="mt-1">{profile.timezone}</dd></div>
+      </dl>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <Button href="/resume">Resume</Button>
+        <Button href="/projects" variant="secondary">Projects</Button>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

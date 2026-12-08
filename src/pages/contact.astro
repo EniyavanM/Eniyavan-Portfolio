@@ -1,0 +1,51 @@
+---
+import { Mail } from '@lucide/astro';
+import BrandIcon from '@/components/ui/BrandIcon.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { profile } from '@/data/profile';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { isPlaceholder } from '@/utils/placeholders';
+
+const email = isPlaceholder(profile.email) ? null : profile.email;
+const links = [
+  { name: 'github' as const, label: 'GitHub', href: profile.links.github },
+  { name: 'linkedin' as const, label: 'LinkedIn', href: profile.links.linkedin },
+].filter((l) => !isPlaceholder(l.href));
+---
+
+<BaseLayout title="Contact" description={`Contact ${profile.name} about entry-level software, cloud and DevOps roles.`}>
+  <PageHeader title="Contact" lede="The fastest way to reach me is email. I reply to every recruiter and engineer who writes." crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact' }]} />
+  <section class="container-page mt-12 max-w-3xl">
+    {
+      email ? (
+        <a href={`mailto:${email}`} class="group flex items-center justify-between gap-6 rounded-sm border border-line-strong p-6 no-underline hover:border-accent">
+          <span>
+            <span class="block text-data text-muted">Email</span>
+            <span class="mt-1 block text-h3 font-semibold break-all group-hover:text-accent-strong">{email}</span>
+          </span>
+          <Mail size={22} aria-hidden="true" class="shrink-0 text-muted group-hover:text-accent" />
+        </a>
+      ) : (
+        <div class="rounded-sm border border-dashed border-warn p-6" data-placeholder-contact>
+          <p class="font-medium">Email not configured yet.</p>
+          <p class="mt-1 text-muted">Set <code class="font-mono text-data">email</code> in <code class="font-mono text-data">src/data/profile.ts</code>. This message only appears while it is a placeholder.</p>
+        </div>
+      )
+    }
+    {
+      links.length > 0 && (
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+          {links.map((l) => (
+            <li>
+              <a href={l.href as string} target="_blank" rel="me noopener noreferrer" class="flex items-center gap-3 rounded-sm border border-line p-5 no-underline hover:border-line-strong">
+                <BrandIcon name={l.name} size={18} />
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="mt-10 text-data text-muted">There is no contact form: this is a static site with no backend, and nothing you send is tracked.</p>
+  </section>
+</BaseLayout>

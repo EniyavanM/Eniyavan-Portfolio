@@ -1,0 +1,32 @@
+---
+title: Docker networking, explained with three commands
+description: Sample article — replace. Why containers on the default bridge cannot find each other by name, and what a user-defined network changes.
+date: 2026-12-05
+tags: [docker, networking]
+draft: true
+---
+
+## The short version
+
+Sample article — replace. Do not publish AI-written text as your own experience; write this from your lab notes.
+
+## Default bridge
+
+Containers get IP addresses but no DNS names.
+
+```bash
+docker run -d --name api nginx:alpine
+docker run --rm alpine ping -c 1 api   # fails
+```
+
+## User-defined bridge
+
+```bash
+docker network create appnet
+docker run -d --name api --network appnet nginx:alpine
+docker run --rm --network appnet alpine ping -c 1 api   # works
+```
+
+## Why it matters
+
+Compose creates a user-defined network per project, which is why services can call each other by name.

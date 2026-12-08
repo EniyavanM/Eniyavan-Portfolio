@@ -1,0 +1,20 @@
+---
+import Button from '@/components/ui/Button.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist." noindex>
+  <section class="relative overflow-hidden">
+    <div class="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative py-24 md:py-32">
+      <p class="font-mono text-data text-muted">HTTP 404 · route not found</p>
+      <h1 class="mt-4 max-w-3xl text-h1 font-semibold">This page does not exist.</h1>
+      <p class="mt-5 max-w-xl text-lede text-muted">The link may be old, or the entry may not be published yet. Try one of these instead.</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <Button href="/">Home</Button>
+        <Button href="/projects" variant="secondary">Projects</Button>
+        <Button href="/resume" variant="secondary">Resume</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

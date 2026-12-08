@@ -1,0 +1,25 @@
+---
+import EntryRow from '@/components/lab/EntryRow.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisible } from '@/utils/content';
+import { readingMinutes } from '@/utils/dates';
+
+const posts = await getVisible('writing');
+---
+
+<BaseLayout title="Writing" description="Engineering articles by Eniyavan M. on cloud infrastructure, DevOps, networking and secure software.">
+  <PageHeader
+    title="Writing"
+    lede="Longer explanations of things I learned the hard way."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Writing', href: '/writing' }]}
+  />
+  <section class="container-page mt-8">
+    {posts.length === 0 && <p class="py-12 text-muted">No published articles yet.</p>}
+    {
+      posts.map((p) => (
+        <EntryRow href={`/writing/${p.id}`} title={p.data.title} summary={p.data.description} date={p.data.date} meta={`${readingMinutes(p.body ?? '')} min read`} draft={p.data.draft} />
+      ))
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { experience } from '@/data/experience';
+import { profile } from '@/data/profile';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { isPlaceholder } from '@/utils/placeholders';
+
+const kinds = {
+  work: 'Work',
+  internship: 'Internship',
+  education: 'Education',
+  learning: 'Practical learning',
+} as const;
+const entries = experience.filter((e) => !isPlaceholder(e.title) && !isPlaceholder(e.org));
+---
+
+<BaseLayout
+  title="Experience"
+  description="Professional experience, education and practical learning of Eniyavan M."
+  noindex={!profile.showExperience}
+>
+  <PageHeader title="Experience" lede="Work, education and practical learning, listed only when real." crumbs={[{ label: 'Home', href: '/' }, { label: 'Experience', href: '/experience' }]} />
+  <section class="container-page mt-10">
+    {entries.length === 0 && <p class="py-10 text-muted">Nothing listed yet.</p>}
+    <ol class="border-l border-line-strong">
+      {
+        entries.map((e) => (
+          <li class="relative pb-10 pl-8">
+            <span class="absolute top-2 -left-[5px] size-[9px] rounded-full border border-accent bg-bg" aria-hidden="true" />
+            <p class="font-mono text-micro text-muted">{e.period} · {kinds[e.kind]}</p>
+            <h2 class="mt-1 text-h3 font-semibold">{e.title}</h2>
+            <p class="text-muted">{e.org}</p>
+            <ul class="mt-3 list-disc space-y-1 pl-5 text-muted">{e.points.filter((p) => !isPlaceholder(p)).map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
