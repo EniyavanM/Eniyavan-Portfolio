@@ -28,3 +28,22 @@ test('no serious axe violations on preview /lab', async ({ page }) => {
     violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
   ).toEqual([]);
 });
+
+test('no console errors or CSP violations on lab and writing pages', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(`${page.url()}: ${m.text()}`));
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  for (const path of [
+    '/lab',
+    '/lab/activity',
+    '/lab/roadmap',
+    '/lab/tasks',
+    '/lab/tasks/alb-health-checks',
+    '/lab/journal',
+    '/lab/troubleshooting/alb-targets-unhealthy',
+    '/writing/docker-networking-explained',
+  ]) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+  }
+  expect(errors).toEqual([]);
+});

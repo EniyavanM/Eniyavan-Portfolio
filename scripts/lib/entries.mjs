@@ -37,3 +37,14 @@ export function renderEntry(kind, { title, date, category, tags }, readTemplate 
 function defaultRead(name) {
   return readFileSync(new URL(`../../templates/${name}`, import.meta.url), 'utf8');
 }
+
+/**
+ * The `draft` value from a file's leading frontmatter block only (code samples in the body are ignored).
+ * @param {string} text
+ * @returns {boolean | undefined}
+ */
+export function frontmatterDraft(text) {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  const m = fm && /^draft:\s*(true|false)\b/m.exec(fm[1]);
+  return m ? m[1] === 'true' : undefined;
+}

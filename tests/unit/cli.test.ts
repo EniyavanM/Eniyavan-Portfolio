@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entryPath, renderEntry, slugify } from '../../scripts/lib/entries.mjs';
+import { entryPath, frontmatterDraft, renderEntry, slugify } from '../../scripts/lib/entries.mjs';
 import { scanText } from '../../scripts/lib/scan-rules.mjs';
 
 describe('slugify', () => {
@@ -73,5 +73,28 @@ describe('scanText', () => {
   });
   it('reports line numbers', () => {
     expect(scanText('ok\nAKIAABCDEFGHIJKLMNOP')[0]?.line).toBe(2);
+  });
+});
+
+describe('frontmatterDraft', () => {
+  it('reads draft only from the frontmatter block', () => {
+    expect(frontmatterDraft('---\ndraft: false\n---\n```yaml\ndraft: true\n```')).toBe(false);
+    expect(frontmatterDraft('---\ntitle: x\ndraft: true\n---\nbody')).toBe(true);
+    expect(frontmatterDraft('---\ndraft: false # reviewed\n---\n')).toBe(false);
+    expect(frontmatterDraft('no frontmatter\ndraft: false')).toBeUndefined();
+  });
+});
+
+describe('scanText: common secret forms', () => {
+  const rules = (t: string) => scanText(t).map((f) => f.rule);
+  it.each([
+    ['"password": "hunter22"'],
+    ['api_key: "abcd1234efgh"'],
+    ['Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc'],
+    ['github_pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuv'],
+    ['xoxb-123456789012-abcdefghijkl'],
+    ['password: hunter2'],
+  ])('flags %s', (t) => {
+    expect(rules(t).length).toBeGreaterThan(0);
   });
 });

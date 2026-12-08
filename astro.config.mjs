@@ -16,6 +16,7 @@ if (!profile.showExperience) NON_INDEXABLE.push('/experience');
 
 // Sections stay out of the sitemap (as they stay out of nav) until something is published.
 const { readdirSync, readFileSync, statSync } = await import('node:fs');
+const { frontmatterDraft } = await import('./scripts/lib/entries.mjs');
 /** @param {string} dir */
 const hasPublished = (dir) => {
   /** @type {(d: string) => boolean} */
@@ -23,7 +24,7 @@ const hasPublished = (dir) => {
     readdirSync(d).some((name) => {
       const p = `${d}/${name}`;
       if (statSync(p).isDirectory()) return walk(p);
-      return /\.mdx?$/.test(name) && /^draft:\s*false\s*$/m.test(readFileSync(p, 'utf8'));
+      return /\.mdx?$/.test(name) && frontmatterDraft(readFileSync(p, 'utf8')) === false;
     });
   try {
     return walk(dir);

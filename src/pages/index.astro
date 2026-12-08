@@ -12,7 +12,7 @@ import { skillDomains } from '@/data/skills';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { summarize } from '@/utils/activity';
 import { getVisibleProjects, showDrafts } from '@/utils/content';
-import { istToday } from '@/utils/dates';
+import { formatDate, istToday } from '@/utils/dates';
 import { getActivityItems } from '@/utils/lab';
 import { isPlaceholder } from '@/utils/placeholders';
 import { personJsonLd, websiteJsonLd } from '@/utils/seo';
@@ -180,6 +180,7 @@ const links = [
         </dl>
         <div class="mt-6">
           <Heatmap items={activityItems} today={today} />
+          <p class="mt-2 text-micro text-subtle">As of {formatDate(today)} IST, the day this site was last built.</p>
         </div>
       </section>
     )

@@ -3,9 +3,10 @@
 // Silence a deliberate example with <!-- scan-ignore: reason --> on the same or previous line.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { frontmatterDraft } from './lib/entries.mjs';
 import { scanText } from './lib/scan-rules.mjs';
 
-const ROOTS = ['src/content', 'src/data'];
+const ROOTS = ['src/content', 'src/data', 'src/pages', 'src/components'];
 const profileSrc = readFileSync('src/data/profile.ts', 'utf8');
 const publicEmail = /email:\s*'([^']+)'/.exec(profileSrc)?.[1];
 
@@ -22,7 +23,7 @@ let warnings = 0;
 for (const root of ROOTS) {
   for (const file of files(root)) {
     const text = readFileSync(file, 'utf8');
-    const draft = /^draft:\s*true\s*$/m.test(text);
+    const draft = frontmatterDraft(text) === true;
     for (const f of scanText(text, { allowEmails: publicEmail ? [publicEmail] : [] })) {
       const where = `${file.split(sep).join('/')}:${f.line}`;
       if (draft) {

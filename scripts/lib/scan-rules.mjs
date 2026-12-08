@@ -9,10 +9,12 @@ export const RULES = [
   { rule: 'aws-account-id', re: /\baccount(?:[ _-]?id)?\s*[:=#]?\s*\d{12}\b/gi },
   { rule: 'private-ipv4', re: PRIVATE_V4 },
   { rule: 'private-key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g },
-  { rule: 'github-token', re: /\bgh[pousr]_[A-Za-z0-9]{30,}\b/g },
+  { rule: 'github-token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})/g },
+  { rule: 'slack-token', re: /\bxox[abprs]-[\w-]{10,}/g },
+  { rule: 'bearer-token', re: /\bBearer\s+[\w-]+\.[\w.-]+|\bBearer\s+[\w-]{20,}/g },
   {
     rule: 'secret-assignment',
-    re: /\b[\w-]*(?:secret|token|password|passwd|api[_-]?key)\s*[:=]\s*["']?[^\s"'<>]{8,}/gi,
+    re: /\b[\w-]*(?:secret|token|password|passwd|api[_-]?key)["']?\s*[:=]\s*["']?[^\s"'<>]{6,}/gi,
   },
   { rule: 'email', re: /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g },
 ];
