@@ -20,7 +20,7 @@ const href = `/projects/${project.id}`;
   data-categories={data.categories.join(' ')}
 >
   <div class="md:col-span-6">
-    <p class="font-mono text-micro text-subtle">stack/{project.id}</p>
+    
     <H class="mt-1.5 text-h3 font-semibold">
       <a href={href} class="no-underline after:absolute after:inset-0 hover:text-accent-strong">
         {data.title}
@@ -39,7 +39,7 @@ const href = `/projects/${project.id}`;
     </div>
     <div class="col-span-2 md:col-span-1">
       <dt class="sr-only">Technologies</dt>
-      <dd class="font-mono text-micro leading-relaxed text-muted">{data.stack.slice(0, 6).join(' · ')}</dd>
+      <dd class="text-micro leading-relaxed text-muted">{data.stack.slice(0, 6).join(' · ')}</dd>
     </div>
   </dl>
   <ArrowUpRight

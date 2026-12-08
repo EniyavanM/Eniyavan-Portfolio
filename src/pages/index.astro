@@ -50,16 +50,16 @@ const links = [
   <!-- Hero: the thesis viewport -->
   <section class="relative overflow-hidden" aria-labelledby="hero-title">
     <div class="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-page relative grid gap-10 pt-16 pb-14 md:pt-24 md:pb-20 lg:grid-cols-12">
+    <div class="container-page relative grid gap-10 pt-12 pb-10 md:pt-16 md:pb-10 lg:grid-cols-12">
       <div class="lg:col-span-9">
         <h1 id="hero-title" class="rise">
           <span class="block text-lede font-medium text-fg">
             {profile.name}
             <span class="text-muted"> — {profile.roles.join(' · ')}</span>
           </span>
-          <span class="mt-6 block text-display font-semibold">
+          <span class="mt-4 block text-display font-semibold">
             Building software.<br />
-            <span class="text-muted">Engineering</span> infrastructure.
+            <span class="text-muted">Engineering infrastructure.</span>
           </span>
         </h1>
         <p class="rise rise-2 mt-8 max-w-2xl text-lede text-muted">{profile.intro}</p>
@@ -208,7 +208,7 @@ const links = [
   <!-- Close -->
   <section class="container-page mt-24 md:mt-32" aria-labelledby="close-title">
     <div class="blueprint relative overflow-hidden rounded-sm border border-line px-6 py-12 md:px-12 md:py-16">
-      <h2 id="close-title" class="max-w-2xl text-h1 font-semibold">Looking for an entry-level engineer who documents the work?</h2>
+      <h2 id="close-title" class="max-w-2xl text-h1 font-semibold">Looking for an <span class="whitespace-nowrap">entry-level</span> engineer who documents the work?</h2>
       <p class="mt-4 max-w-xl text-lede text-muted">{profile.availability}.</p>
       <div class="mt-8 flex flex-wrap gap-3">
         <Button href="/resume" size="lg">Get the resume</Button>

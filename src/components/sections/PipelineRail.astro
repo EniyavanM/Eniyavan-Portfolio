@@ -17,19 +17,19 @@ const stages = [
 ---
 
 <section aria-labelledby="pipeline-title" class="relative border-t border-line">
-  <div class="container-page py-6">
+  <div class="container-page py-4">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="pipeline-title" class="text-data font-medium text-fg">How this site ships</h2>
       <p class="text-data text-muted">Every change passes these steps before it goes live.</p>
     </div>
-    <ol class="pipeline relative mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-0">
+    <ol class="pipeline relative mt-5 grid grid-cols-1 border-l border-line-strong pl-1 lg:grid-cols-6 lg:border-l-0 lg:pl-0">
       <span class="pipeline-track pointer-events-none absolute top-[1.375rem] right-[8%] left-[8%] hidden h-px bg-line-strong lg:block" aria-hidden="true">
         <span class="pipeline-packet"></span>
       </span>
       {
         stages.map((s) => (
           <li class="stage relative lg:px-2">
-            <div class="relative z-10 flex items-center gap-2.5 rounded-xs border border-line bg-bg px-3 py-2.5 lg:mx-auto lg:w-fit">
+            <div class="relative z-10 flex items-center gap-2.5 rounded-xs border border-transparent bg-bg px-3 py-1.5 lg:border-line lg:py-2.5 lg:mx-auto lg:w-fit">
               <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" class="shrink-0 text-accent">
                 <circle cx="5" cy="5" r="3.5" fill="currentColor" />
               </svg>

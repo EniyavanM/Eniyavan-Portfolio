@@ -68,7 +68,7 @@ const live = shape === 'disc' || shape === 'half';
     width="12"
     height="12"
     aria-hidden="true"
-    class:list={['shrink-0', live ? 'text-accent' : 'text-muted']}
+    class:list={['shrink-0', status === 'applied' ? 'text-fg' : live ? 'text-accent' : 'text-muted']}
   >
     {shape === 'disc' && <circle cx="6" cy="6" r="4.5" fill="currentColor" />}
     {

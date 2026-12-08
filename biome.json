@@ -14,7 +14,8 @@
       "!**/.astro",
       "!**/public/resumes",
       "!**/*.md",
-      "!**/*.mdx"
+      "!**/*.mdx",
+      "!**/public/*.svg"
     ]
   },
   "formatter": {
@@ -26,7 +27,13 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "complexity": {
+        "noImportantStyles": "off"
+      },
+      "a11y": {
+        "useSemanticElements": "off"
+      }
     }
   },
   "javascript": {
@@ -60,6 +67,11 @@
       "source": {
         "organizeImports": "on"
       }
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }

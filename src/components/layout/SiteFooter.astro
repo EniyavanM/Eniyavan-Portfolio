@@ -82,7 +82,7 @@ const contacts = [
           </ul>
         ) : (
           <p class="mt-4 max-w-xs text-muted">
-            Contact links appear here once they are configured in <code class="text-data">src/data/profile.ts</code>.
+            {/* Configure links in src/data/profile.ts */}Email and profiles: placeholder, to be added. <a class="link" href="/contact">Contact page</a>
           </p>
         )
       }
@@ -91,11 +91,11 @@ const contacts = [
 
   <div class="border-t border-line">
     <div
-      class="container-page flex flex-wrap items-center gap-x-6 gap-y-1 py-5 font-mono text-micro text-subtle tabular"
+      class="container-page flex flex-wrap items-center gap-x-6 gap-y-1 py-5 text-micro text-subtle tabular"
     >
       <span>© {year} {profile.name}</span>
-      <span>build {build.sha}</span>
-      <span>built <time datetime={build.builtAt}>{formatDate(build.builtAt)}</time> IST</span>
+      <span class="font-mono">build {build.sha}</span>
+      <span class="font-mono">built <time datetime={build.builtAt}>{formatDate(build.builtAt)}</time> IST</span>
       <span class="sm:ml-auto">Static site · no trackers · no cookies</span>
     </div>
   </div>
