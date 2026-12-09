@@ -16,7 +16,7 @@ describe('getNavItems', () => {
     ).toEqual(['Home', 'About', 'Projects', 'Resume', 'Contact']);
   });
 
-  it('places Lab after Projects and Writing and Achievements before Resume when visible', () => {
+  it('places AWS Labs after Projects and Writing and Achievements before Resume when visible', () => {
     expect(
       labels({ lab: true, writing: true, achievements: true, awsLabs: true, experience: false }),
     ).toEqual([
@@ -24,7 +24,6 @@ describe('getNavItems', () => {
       'About',
       'Projects',
       'AWS Labs',
-      'Lab',
       'Writing',
       'Achievements',
       'Resume',

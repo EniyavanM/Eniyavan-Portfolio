@@ -6,7 +6,7 @@ export interface NavItem {
 }
 
 export interface NavVisibility {
-  /** True when at least one published lab, journal or troubleshooting entry exists. */
+  /** True when at least one published lab, journal or troubleshooting entry exists. Not in the nav; /lab is reachable by URL. */
   lab: boolean;
   /** True when at least one published article exists. */
   writing: boolean;
@@ -25,7 +25,6 @@ export function getNavItems(visibility: NavVisibility): NavItem[] {
     visibility.experience && { label: 'Experience', href: '/experience', key: 'exp' },
     { label: 'Projects', href: '/projects', key: 'stacks' },
     visibility.awsLabs && { label: 'AWS Labs', href: '/aws-labs', key: 'aws' },
-    visibility.lab && { label: 'Lab', href: '/lab', key: 'lab' },
     visibility.writing && { label: 'Writing', href: '/writing', key: 'writing' },
     visibility.achievements && { label: 'Achievements', href: '/achievements', key: 'certs' },
     { label: 'Resume', href: '/resume', key: 'resume' },

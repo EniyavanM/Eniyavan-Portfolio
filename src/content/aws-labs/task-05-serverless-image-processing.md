@@ -3,7 +3,7 @@ task: 5
 title: Event-driven serverless image processing
 summary: A company needs uploaded images turned into thumbnails automatically, with metadata stored and administrators notified, without running any servers.
 area: S3 · Lambda · Event-driven
-date: 2026-12-09
+date: 2026-12-06
 status: verified
 diagram: aws-lab-image-pipeline
 concepts: [Event-driven architecture, Dependency packaging, Native binary compatibility, IAM troubleshooting]

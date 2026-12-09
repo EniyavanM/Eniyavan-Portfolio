@@ -23,8 +23,8 @@ describe('getResume', () => {
   });
 
   it('orders projects by relevance to the variant', () => {
-    expect(getResume('software').projects[0]?.name).toBe('Daymark');
-    expect(getResume('cloud-devops').projects[0]?.name).toBe('AWS Cloud Infrastructure');
+    expect(getResume('software').projects[0]?.name).toMatch(/InsightStack/);
+    expect(getResume('cloud-devops').projects[0]?.name).toBe('CI/CD Pipeline on AWS ECS');
   });
 
   it('only lists skills marked as applied or explicitly labelled as learning', () => {
@@ -42,9 +42,7 @@ describe('getResume', () => {
 });
 
 describe('resumePlaceholders', () => {
-  it('reports placeholder personal fields while test data is in place', () => {
-    const fields = resumePlaceholders();
-    expect(fields).toContain('location');
-    expect(fields).toContain('education.institution');
+  it('reports no placeholders now that personal details are real', () => {
+    expect(resumePlaceholders()).toEqual([]);
   });
 });

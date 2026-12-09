@@ -42,6 +42,22 @@ const ph = (v: string | null | undefined) => (isPlaceholder(v) ? 'resume-ph' : u
     </ul>
   </section>
 
+  {
+    resume.experience.length > 0 && (
+      <section>
+        <h2>Experience</h2>
+        {resume.experience.map((e) => (
+          <div class="resume-item">
+            <h3>
+              {e.title} <span class="resume-meta">— {e.org} · {e.period}</span>
+            </h3>
+            <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
   <section>
     <h2>Projects</h2>
     {

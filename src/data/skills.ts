@@ -5,8 +5,8 @@
  *  - 'applied'  → used in a project or lab on this site (link it in `evidence` when possible)
  *  - 'learning' → currently studying; not yet demonstrated in published work
  *
- * TEST DATA: levels were inferred from the draft case studies. Review every line before
- * publishing; move an item to 'applied' only when a published project or lab shows it.
+ * Source: the owner's resume. 'applied' items link to the AWS lab or the internship
+ * (/experience) that shows them; '(basics)' items are listed as learning.
  */
 export type SkillLevel = 'applied' | 'learning';
 
@@ -31,15 +31,19 @@ export const skillDomains: SkillDomain[] = [
     title: 'Software development',
     plain: 'Building the applications people use.',
     skills: [
-      { name: 'JavaScript', level: 'applied', evidence: '/projects/daymark' },
-      { name: 'TypeScript', level: 'applied', evidence: '/projects/daymark' },
-      { name: 'React', level: 'applied', evidence: '/projects/daymark' },
-      { name: 'Progressive Web Apps', level: 'applied', evidence: '/projects/daymark' },
-      { name: 'Python', level: 'applied', evidence: '/projects/crowdguard-ai' },
-      { name: 'REST APIs', level: 'learning' },
-      { name: 'Node.js', level: 'learning' },
-      { name: 'Fastify', level: 'learning' },
-      { name: 'Java', level: 'learning' },
+      { name: 'JavaScript', level: 'applied', evidence: '/experience' },
+      { name: 'React.js', level: 'applied', evidence: '/experience' },
+      { name: 'Fastify', level: 'applied', evidence: '/experience' },
+      { name: 'REST APIs', level: 'applied', evidence: '/experience' },
+      {
+        name: 'Python',
+        level: 'applied',
+        evidence: '/aws-labs/task-05-serverless-image-processing',
+      },
+      { name: 'Java', level: 'applied' },
+      { name: 'C', level: 'applied' },
+      { name: 'SQL', level: 'applied' },
+      { name: 'Go', level: 'learning' },
     ],
   },
   {
@@ -47,29 +51,48 @@ export const skillDomains: SkillDomain[] = [
     title: 'Cloud engineering',
     plain: 'Running those applications on Amazon Web Services.',
     skills: [
-      { name: 'AWS VPC', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
-      { name: 'AWS EC2', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
+      { name: 'AWS EC2', level: 'applied', evidence: '/aws-labs/task-01-ec2-s3-web-hosting' },
+      { name: 'Amazon S3', level: 'applied', evidence: '/aws-labs/task-01-ec2-s3-web-hosting' },
+      { name: 'AWS IAM', level: 'applied', evidence: '/aws-labs/task-06-async-order-processing' },
+      { name: 'Amazon VPC', level: 'applied', evidence: '/aws-labs/task-04-secure-three-tier-vpc' },
       {
         name: 'Application Load Balancer',
         level: 'applied',
-        evidence: '/projects/aws-cloud-infrastructure',
+        evidence: '/aws-labs/task-03-elastic-web-infrastructure',
       },
       {
         name: 'Auto Scaling Groups',
         level: 'applied',
-        evidence: '/projects/aws-cloud-infrastructure',
+        evidence: '/aws-labs/task-03-elastic-web-infrastructure',
       },
-      { name: 'AWS IAM', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
+      { name: 'Amazon RDS', level: 'applied', evidence: '/aws-labs/task-04-secure-three-tier-vpc' },
+      {
+        name: 'AWS Lambda',
+        level: 'applied',
+        evidence: '/aws-labs/task-05-serverless-image-processing',
+      },
+      {
+        name: 'Amazon SQS',
+        level: 'applied',
+        evidence: '/aws-labs/task-06-async-order-processing',
+      },
+      {
+        name: 'Amazon SNS',
+        level: 'applied',
+        evidence: '/aws-labs/task-06-async-order-processing',
+      },
+      {
+        name: 'API Gateway',
+        level: 'applied',
+        evidence: '/aws-labs/task-06-async-order-processing',
+      },
       {
         name: 'Amazon CloudWatch',
         level: 'applied',
-        evidence: '/projects/aws-cloud-infrastructure',
+        evidence: '/aws-labs/task-03-elastic-web-infrastructure',
       },
-      { name: 'Amazon SNS', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
-      { name: 'AWS S3', level: 'learning' },
-      { name: 'AWS Lambda', level: 'learning' },
-      { name: 'Amazon RDS', level: 'learning' },
-      { name: 'Amazon DynamoDB', level: 'learning' },
+      { name: 'Amazon ECS', level: 'applied', evidence: '/experience' },
+      { name: 'Amazon EKS', level: 'applied', evidence: '/experience' },
     ],
   },
   {
@@ -77,33 +100,42 @@ export const skillDomains: SkillDomain[] = [
     title: 'DevOps and infrastructure',
     plain: 'Shipping changes safely and keeping systems healthy.',
     skills: [
-      { name: 'Linux', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
+      { name: 'Linux', level: 'applied', evidence: '/aws-labs/task-02-ec2-user-data-bootstrap' },
+      { name: 'Bash', level: 'applied', evidence: '/aws-labs/task-02-ec2-user-data-bootstrap' },
+      { name: 'Nginx', level: 'applied', evidence: '/aws-labs/task-01-ec2-s3-web-hosting' },
+      { name: 'Docker', level: 'applied' },
+      { name: 'GitHub Actions', level: 'applied' },
+      { name: 'CI/CD', level: 'applied', evidence: '/experience' },
       { name: 'Git', level: 'applied' },
       { name: 'GitHub', level: 'applied' },
-      { name: 'Nginx', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
-      { name: 'Cloud deployment', level: 'applied', evidence: '/projects/daymark' },
       {
         name: 'Infrastructure troubleshooting',
         level: 'applied',
-        evidence: '/projects/aws-cloud-infrastructure',
+        evidence: '/aws-labs',
       },
-      { name: 'Docker', level: 'learning' },
-      { name: 'Container networking', level: 'learning' },
-      { name: 'CI/CD', level: 'learning' },
+      { name: 'Kubernetes', level: 'learning' },
     ],
   },
   {
     id: 'security',
-    title: 'Security and databases',
-    plain: 'Protecting users and the data they trust a system with.',
+    title: 'Databases, search and caching',
+    plain: 'Storing, finding and serving data quickly and safely.',
     skills: [
-      { name: 'IAM policies', level: 'applied', evidence: '/projects/aws-cloud-infrastructure' },
-      { name: 'Application security fundamentals', level: 'learning' },
-      { name: 'JWT authentication', level: 'learning' },
-      { name: 'HTTP-only cookies', level: 'learning' },
-      { name: 'Argon2id password hashing', level: 'learning' },
-      { name: 'PostgreSQL', level: 'learning' },
-      { name: 'Redis', level: 'learning' },
+      {
+        name: 'Amazon DynamoDB',
+        level: 'applied',
+        evidence: '/aws-labs/task-06-async-order-processing',
+      },
+      { name: 'PostgreSQL', level: 'applied' },
+      { name: 'MySQL', level: 'applied' },
+      { name: 'MongoDB', level: 'applied' },
+      { name: 'Redis', level: 'applied', evidence: '/experience' },
+      { name: 'Typesense', level: 'applied', evidence: '/experience' },
+      {
+        name: 'IAM least privilege',
+        level: 'applied',
+        evidence: '/aws-labs/task-06-async-order-processing',
+      },
     ],
   },
 ];

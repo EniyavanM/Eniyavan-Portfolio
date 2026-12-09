@@ -3,7 +3,7 @@ task: 2
 title: Automated EC2 initialisation with User Data
 summary: A company wants every new EC2 instance to install its web server and show its own instance ID automatically, with no manual setup after launch.
 area: Automation · Linux · Metadata
-date: 2026-12-09
+date: 2026-12-01
 status: verified
 diagram: aws-lab-user-data
 concepts: [Bootstrap automation, IMDSv2 tokens, systemd services, Deployment validation]

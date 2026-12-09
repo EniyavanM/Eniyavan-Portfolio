@@ -2,11 +2,12 @@
  * Single source for both resumes. Personal details come from profile.ts; skills come from
  * skills.ts. Edit project bullets here. See docs/resume-guide.md.
  *
- * TEST DATA: project bullets mirror the draft case studies. Replace them with verified facts
- * before generating publishable PDFs (`pnpm resume:pdf` refuses while placeholders remain).
+ * Content follows the owner's resume (Dec 2026). Experience comes from experience.ts.
+ * Keep detail in the portfolio case studies; keep the resume short.
  */
 
 import { listPlaceholderFields } from '../utils/placeholders';
+import { experience } from './experience';
 import { profile } from './profile';
 import { type SkillDomain, skillDomains } from './skills';
 
@@ -21,51 +22,62 @@ interface ResumeProject {
 
 const PROJECTS: ResumeProject[] = [
   {
-    name: 'Daymark',
-    line: 'Personal productivity PWA · React, TypeScript, Cloudflare Pages',
+    name: 'InsightStack — Enterprise SaaS Analytics Platform',
+    line: 'React.js, Django REST Framework, PostgreSQL, Redis, Celery, JWT, Gemini AI',
     bullets: {
       software: [
-        'Built an installable React + TypeScript progressive web app for daily tasks and food logging that works offline through a service worker and IndexedDB.',
-        'Designed an authentication API (Fastify, Argon2id password hashing, JWTs in HTTP-only cookies) with per-user workspaces; implementation planned.',
+        'Developed a multi-tenant SaaS analytics platform for managing datasets, dashboards, KPIs and business reports.',
+        'Built REST APIs with Django REST Framework and implemented JWT authentication, RBAC and workspace-level data isolation.',
+        'Optimised database access with Redis caching, select_related() and prefetch_related(), and integrated Gemini AI for automated business insights.',
       ],
       'cloud-devops': [
-        'Deployed a React PWA as static assets on Cloudflare Pages from GitHub, with service-worker caching for offline use.',
+        'Developed a multi-tenant SaaS analytics platform with Django REST Framework, PostgreSQL, Redis and Celery.',
+        'Implemented JWT authentication, RBAC and workspace-level data isolation.',
       ],
     },
   },
   {
-    name: 'AWS Cloud Infrastructure',
-    line: 'Learning lab · VPC, EC2, ALB, Auto Scaling, RDS, CloudWatch, SNS, Lambda',
+    name: 'CI/CD Pipeline on AWS ECS',
+    line: 'FastAPI, Python, Docker, GitHub Actions, AWS ECS, ECR, EC2, ALB, CloudWatch',
     bullets: {
       software: [
-        'Built a three-tier AWS lab (load balancer, Auto Scaling web tier, private database) and documented each design decision.',
+        'Built a CI/CD pipeline that containerises a FastAPI application with Docker and deploys it to AWS ECS through GitHub Actions.',
       ],
       'cloud-devops': [
-        'Built a VPC across two Availability Zones with public, private application and private data subnets, NAT for outbound updates, and least-privilege security group chains.',
-        'Placed EC2 instances running Nginx in an Auto Scaling group behind an Application Load Balancer with target-group health checks.',
-        'Configured CloudWatch alarms publishing to SNS email notifications, and an S3 event triggering a Lambda function.',
-        'Documented troubleshooting of unhealthy targets and missing NAT routes with root cause and verification.',
+        'Built an automated CI/CD pipeline to containerise and deploy a FastAPI application using Docker, GitHub Actions and AWS ECS.',
+        'Configured Amazon ECR for image management and ECS deployment behind an Application Load Balancer.',
+        'Implemented CloudWatch logging and troubleshooting workflows for deployment failures, container health and runtime issues.',
       ],
     },
   },
   {
-    name: 'CrowdGuard AI',
-    line: 'Computer-vision prototype · Python, YOLO, OpenCV, PyTorch',
+    name: 'AWS Cloud Engineering Labs',
+    line: 'EC2, S3, VPC, ALB, Auto Scaling, RDS, Lambda, API Gateway, SQS, SNS, DynamoDB',
     bullets: {
       software: [
-        'Built a Python pipeline that samples video frames, detects people with a pre-trained YOLO model, and counts them per zone.',
-        'Kept the risk-policy layer separate from detection so venue rules can be supplied and audited; documented that it is not validated for real use.',
+        'Built an asynchronous order pipeline (API Gateway, Lambda, SQS, DynamoDB) with input validation and conditional writes for duplicate protection.',
       ],
       'cloud-devops': [
-        'Built a Python computer-vision pipeline (OpenCV, YOLO) with separated ingest, inference and decision stages.',
+        'Designed asynchronous order processing with API Gateway, Lambda, SQS, a dead-letter queue and DynamoDB conditional writes for duplicate protection.',
+        'Diagnosed IAM permission failures through CloudWatch logs and restored access with scoped execution-role permissions.',
+        'Built a segmented VPC with a public load balancer and private application and database tiers.',
+        'Resolved Lambda layer native-dependency incompatibilities (Pillow on Python 3.12, x86_64).',
       ],
     },
   },
 ];
 
 const PROJECT_ORDER: Record<ResumeVariant, string[]> = {
-  software: ['Daymark', 'CrowdGuard AI', 'AWS Cloud Infrastructure'],
-  'cloud-devops': ['AWS Cloud Infrastructure', 'Daymark', 'CrowdGuard AI'],
+  software: [
+    'InsightStack — Enterprise SaaS Analytics Platform',
+    'CI/CD Pipeline on AWS ECS',
+    'AWS Cloud Engineering Labs',
+  ],
+  'cloud-devops': [
+    'CI/CD Pipeline on AWS ECS',
+    'AWS Cloud Engineering Labs',
+    'InsightStack — Enterprise SaaS Analytics Platform',
+  ],
 };
 
 const SKILL_ORDER: Record<ResumeVariant, SkillDomain['id'][]> = {
@@ -77,7 +89,7 @@ const SKILL_LABELS: Record<SkillDomain['id'], string> = {
   software: 'Languages and frameworks',
   cloud: 'Cloud (AWS)',
   devops: 'DevOps and tooling',
-  security: 'Security and data',
+  security: 'Databases, search and caching',
 };
 
 const META: Record<ResumeVariant, { title: string; fileName: string; summary: string }> = {
@@ -85,13 +97,13 @@ const META: Record<ResumeVariant, { title: string; fileName: string; summary: st
     title: 'Software Developer',
     fileName: 'Eniyavan_M_Software_Developer_Resume.pdf',
     summary:
-      'Entry-level software developer working in TypeScript, React and Python, with hands-on cloud deployment experience. Builds applications with security in the design — least privilege, hashed credentials, HTTP-only sessions — and documents decisions and trade-offs.',
+      'Computer Science undergraduate and DevOps & Software Development Intern at Homeideas Technologies, building full-stack applications with React.js and Fastify and backend services on AWS. Works with DynamoDB, Redis and Typesense, with a strong foundation in DSA, OOP and DBMS. AWS Certified Cloud Practitioner.',
   },
   'cloud-devops': {
     title: 'Cloud & DevOps Engineer',
     fileName: 'Eniyavan_M_Cloud_DevOps_Resume.pdf',
     summary:
-      'Entry-level cloud and DevOps engineer who builds and documents AWS environments hands-on: VPC networking, load balancing, Auto Scaling, monitoring and alerting, and IAM least privilege. Comfortable on Linux, with Git-based deployment and a habit of writing up root causes.',
+      'Computer Science undergraduate and DevOps & Software Development Intern at Homeideas Technologies, working with microservice deployment on AWS (ECS, Lambda, EKS), CI/CD pipelines and event-driven messaging with SQS and SNS. Builds and documents hands-on AWS architectures with root-cause write-ups. AWS Certified Cloud Practitioner.',
   },
 };
 
@@ -103,6 +115,7 @@ export interface ResumeView {
   contact: { label: string; value: string; href?: string }[];
   summary: string;
   skills: { label: string; items: string[] }[];
+  experience: { title: string; org: string; period: string; points: string[] }[];
   projects: { name: string; line: string; bullets: string[] }[];
   education: { degree: string; institution: string; period: string } | null;
 }
@@ -149,6 +162,9 @@ export function getResume(variant: ResumeVariant): ResumeView {
       ...applied.filter((g) => g.items.length > 0),
       ...(learning.length ? [{ label: 'Currently learning', items: learning }] : []),
     ],
+    experience: experience
+      .filter((e) => e.kind === 'work' || e.kind === 'internship')
+      .map(({ title, org, period, points }) => ({ title, org, period, points })),
     projects: PROJECT_ORDER[variant].map((n) => {
       const p = PROJECTS.find((x) => x.name === n) as ResumeProject;
       return { name: p.name, line: p.line, bullets: p.bullets[variant] };

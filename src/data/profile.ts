@@ -49,7 +49,7 @@ export const profile: Profile = {
     'I explore software development, cloud architecture and DevOps to build secure, reliable and maintainable digital solutions.',
   plainIntro:
     'An entry-level engineer who builds applications and the cloud systems that run them, and documents every lesson along the way.',
-  location: '[City, Country]',
+  location: 'Coimbatore, India',
   region: 'ap-south-1',
   timezone: 'Asia/Kolkata',
   email: 'eniyavan7778@gmail.com',
@@ -58,10 +58,11 @@ export const profile: Profile = {
     linkedin: 'https://www.linkedin.com/in/eniyavanm/',
   },
   education: {
-    degree: '[Degree, Major]',
-    institution: '[Your University]',
-    period: '[Start Year – End Year]',
+    degree: 'B.E. Computer Science and Engineering',
+    institution: 'Kumaraguru College of Technology, Coimbatore',
+    period: '2023 – 2027',
+    note: 'CGPA 7.85 / 10',
   },
   availability: 'Open to entry-level Software, Cloud and DevOps roles',
-  showExperience: false,
+  showExperience: true,
 };

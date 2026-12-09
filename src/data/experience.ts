@@ -1,7 +1,6 @@
 /**
- * Professional experience and practical learning.
- * TEST DATA: every entry below is a placeholder. Keep `profile.showExperience` false until
- * real entries exist. Never list an internship, job or certificate that did not happen.
+ * Professional experience, education and practical learning, from the owner's resume.
+ * Never list an internship, job or certificate that did not happen.
  */
 export interface ExperienceEntry {
   kind: 'work' | 'internship' | 'education' | 'learning';
@@ -13,20 +12,44 @@ export interface ExperienceEntry {
 
 export const experience: ExperienceEntry[] = [
   {
-    kind: 'education',
-    title: '[Degree, Major]',
-    org: '[Your University]',
-    period: '[Start Year – End Year]',
-    points: ['[Relevant coursework, e.g. Operating Systems, Computer Networks, DBMS]'],
+    kind: 'internship',
+    title: 'DevOps & Software Development Intern',
+    org: 'Homeideas Technologies Private Limited — product and service-based startup',
+    period: 'Oct 2026 – present',
+    points: [
+      'Working on in-house products with React.js and Fastify, across frontend and backend.',
+      'Using Amazon DynamoDB for data, Typesense for search and Redis for caching.',
+      'Hands-on with deploying and managing microservices on AWS: ECS, Lambda and EKS.',
+      'Exploring CI/CD pipelines and automated deployment following team DevOps practices.',
+      'Identifying, debugging and fixing minor backend issues.',
+      'Working with asynchronous messaging and event-driven designs using Amazon SQS and SNS.',
+    ],
   },
   {
     kind: 'learning',
-    title: 'Self-directed cloud and DevOps practice',
-    org: 'Personal lab',
-    period: '[Start month] – present',
+    title: 'AWS cloud engineering labs',
+    org: 'Self-directed practice',
+    period: 'Nov 2026 – present',
     points: [
-      'Building AWS lab environments and documenting each one in the Lab section.',
-      'Writing up errors as troubleshooting notes with root cause and verification.',
+      'Building AWS architectures from business scenarios and documenting each one in AWS Labs.',
+      'Writing up every failure with root cause, fix and verification.',
     ],
+  },
+  {
+    kind: 'education',
+    title: 'B.E. Computer Science and Engineering',
+    org: 'Kumaraguru College of Technology, Coimbatore',
+    period: '2023 – 2027',
+    points: [
+      'CGPA 7.85 / 10.',
+      'Coursework: Data Structures and Algorithms, OOP, DBMS, Operating Systems, Computer Networks.',
+    ],
+  },
+  {
+    kind: 'education',
+    title: 'Higher Secondary',
+    org: 'Sankara Matric Hr Sec School, Peralam, Thiruvarur',
+    period: '2021 – 2023',
+    points: ['Scored 95.6%.'],
   },
 ];

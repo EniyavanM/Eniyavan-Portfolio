@@ -3,7 +3,7 @@ task: 1
 title: EC2 web hosting with S3-hosted assets
 summary: A company needs to host a web application on EC2 with Nginx while keeping static assets such as CSS in Amazon S3, separate from the server.
 area: Compute · Storage · IAM
-date: 2026-12-09
+date: 2026-11-28
 status: verified
 diagram: aws-lab-ec2-s3
 concepts: [Identity vs resource policies, Browser vs server requests, Block Public Access, Least privilege]

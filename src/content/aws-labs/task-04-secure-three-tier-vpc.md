@@ -3,7 +3,7 @@ task: 4
 title: Secure three-tier VPC architecture
 summary: An application must be reachable from the internet while its application servers and database stay out of direct internet reach. This lab includes an audit of what I actually built.
 area: VPC · Private subnets · RDS
-date: 2026-12-09
+date: 2026-12-05
 status: verified
 diagram: aws-lab-three-tier
 concepts: [Network segmentation, Security group referencing, Multi-AZ design, Infrastructure auditing]

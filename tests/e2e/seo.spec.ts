@@ -37,7 +37,7 @@ test('sitemap excludes drafts, tooling and hidden sections', async ({ request })
     const xml = await (await request.get(l)).text();
     for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) paths.push(new URL(m[1]).pathname);
   }
-  for (const bad of ['/lab', '/writing', '/resume/print/', '/og', '/404', '/experience']) {
+  for (const bad of ['/lab', '/writing', '/resume/print/', '/og', '/404']) {
     expect(
       paths.filter((p) => p.startsWith(bad)),
       bad,

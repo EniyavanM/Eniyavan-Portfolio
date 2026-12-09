@@ -3,7 +3,7 @@ task: 3
 title: Load-balanced, auto-scaling web infrastructure
 summary: A web application must spread traffic across several EC2 instances and add or remove capacity automatically as demand changes.
 area: ALB · Auto Scaling · CloudWatch
-date: 2026-12-09
+date: 2026-12-03
 status: verified
 diagram: aws-lab-elastic-web
 concepts: [Horizontal scaling, Health checks, Elasticity, Monitoring-driven scaling]
