@@ -1,0 +1,21 @@
+---
+/** Implementation and verification status: one shape + word per claim. */
+import StatusMark from '@/components/ui/StatusMark.astro';
+import type { AwsLabStatus } from '@/data/categories';
+
+interface Props {
+  checks: { item: string; status: AwsLabStatus }[];
+}
+const { checks } = Astro.props;
+---
+
+<ul class="not-prose divide-y divide-line rounded-sm border border-line">
+  {
+    checks.map((c) => (
+      <li class="grid gap-1 px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6">
+        <span>{c.item}</span>
+        <StatusMark status={c.status} class="text-data text-muted" />
+      </li>
+    ))
+  }
+</ul>

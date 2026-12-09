@@ -2,6 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import {
+  AWS_LAB_STATUSES,
   FEATURE_STATUSES,
   IMPACT_LEVELS,
   LAB_CATEGORIES,
@@ -122,6 +123,71 @@ const troubleshooting = defineCollection({
   }),
 });
 
+const achievements = defineCollection({
+  loader: glob({ base: './src/content/achievements', pattern: '*.{md,mdx}' }),
+  schema: ({ image }) =>
+    z.object({
+      /** certification: an issued credential; achievement: an award, rank, hackathon result, etc. */
+      kind: z.enum(['certification', 'achievement']),
+      title: z.string().min(3),
+      /** Who issued or awarded it, e.g. "Amazon Web Services". */
+      issuer: z.string().min(2),
+      /** Date issued or awarded. */
+      date: dateString,
+      expires: dateString.optional(),
+      summary: z.string().max(240).optional(),
+      /** Public verification link (Credly, issuer portal, certificate URL). */
+      credentialUrl: httpsUrl.optional(),
+      /** Number a visitor enters on the issuer's verification page. Shown next to the link. */
+      credentialId: z.string().optional(),
+      credentialIdLabel: z.string().default('Credential ID'),
+      /** Certificate scans. Redact date of birth, guardian name, enrolment and ID numbers first. */
+      images: z.array(z.object({ src: image(), alt: z.string().min(10) })).default([]),
+      tags: z.array(z.string()).default([]),
+      /** Lower shows first within its section; ties fall back to newest first. */
+      order: z.number().int().default(100),
+      draft: z.boolean().default(true),
+    }),
+});
+
+/** One troubleshooting case inside an AWS lab. Logs must be sanitized (`pnpm content:scan`). */
+const awsLabCase = z.object({
+  title: z.string().min(4),
+  status: z.enum(AWS_LAB_STATUSES),
+  symptoms: z.string().min(10),
+  /** Exact error text, sanitized: use <account-id>, <bucket>, <table> placeholders. */
+  error: z.string().optional(),
+  investigation: z.array(z.string()).min(1),
+  rootCause: z.string().min(10),
+  resolution: z.string().min(10),
+  validation: z.string().min(5),
+  prevention: z.array(z.string()).default([]),
+  skills: z.array(z.string()).default([]),
+});
+
+const awsLabs = defineCollection({
+  loader: glob({ base: './src/content/aws-labs', pattern: '*.{md,mdx}' }),
+  schema: z.object({
+    /** Task number: shown as "Task 01" and used for ordering. */
+    task: z.number().int().positive(),
+    title: z.string().min(4),
+    /** The business problem in one or two sentences (shown on the card). */
+    summary: z.string().min(20).max(240),
+    /** Short architecture category, e.g. "Compute · Storage · IAM". */
+    area: z.string().min(3),
+    /** Date the lab was done or last worked on (Asia/Kolkata). */
+    date: dateString,
+    status: z.enum(AWS_LAB_STATUSES),
+    services: z.array(z.object({ name: z.string(), role: z.string() })).min(1),
+    concepts: z.array(z.string()).default([]),
+    diagram: z.string().optional(),
+    troubleshooting: z.array(awsLabCase).default([]),
+    /** What was built or tested, each with its own evidence status. */
+    checks: z.array(z.object({ item: z.string(), status: z.enum(AWS_LAB_STATUSES) })).default([]),
+    draft: z.boolean().default(true),
+  }),
+});
+
 const roadmap = defineCollection({
   loader: file('src/content/roadmap.yaml'),
   schema: z.object({
@@ -140,4 +206,13 @@ const roadmap = defineCollection({
   }),
 });
 
-export const collections = { projects, writing, labs, journal, troubleshooting, roadmap };
+export const collections = {
+  projects,
+  writing,
+  achievements,
+  awsLabs,
+  labs,
+  journal,
+  troubleshooting,
+  roadmap,
+};

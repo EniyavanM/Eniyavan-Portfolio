@@ -44,7 +44,7 @@ describe('getResume', () => {
 describe('resumePlaceholders', () => {
   it('reports placeholder personal fields while test data is in place', () => {
     const fields = resumePlaceholders();
-    expect(fields).toContain('email');
+    expect(fields).toContain('location');
     expect(fields).toContain('education.institution');
   });
 });

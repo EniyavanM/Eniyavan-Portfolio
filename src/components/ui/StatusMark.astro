@@ -2,7 +2,8 @@
 /**
  * Status = authored SVG shape + text label. Never colour alone.
  * Shapes: filled disc (done/live), half disc (in progress), ring (planned),
- * diamond (experimental / prototype), square (learning lab), slashed ring (blocked).
+ * diamond (experimental / prototype / explored), square (learning lab), slashed ring (blocked),
+ * triangle (issue identified).
  */
 export type Status =
   | 'completed'
@@ -16,7 +17,12 @@ export type Status =
   | 'blocked'
   | 'learning'
   | 'practicing'
-  | 'applied';
+  | 'applied'
+  | 'verified'
+  | 'pending-verification'
+  | 'issue-identified'
+  | 'explored'
+  | 'proposed';
 
 interface Props {
   status: Status;
@@ -38,9 +44,14 @@ const LABELS: Record<Status, string> = {
   learning: 'Learning now',
   practicing: 'Practicing',
   applied: 'Applied in projects',
+  verified: 'Implemented and verified',
+  'pending-verification': 'Implemented · verification pending',
+  'issue-identified': 'Issue identified',
+  explored: 'Designed or explored',
+  proposed: 'Proposed improvement',
 };
 
-type Shape = 'disc' | 'half' | 'ring' | 'diamond' | 'square' | 'blocked';
+type Shape = 'disc' | 'half' | 'ring' | 'diamond' | 'square' | 'blocked' | 'triangle';
 const SHAPES: Record<Status, Shape> = {
   completed: 'disc',
   implemented: 'disc',
@@ -54,6 +65,11 @@ const SHAPES: Record<Status, Shape> = {
   experimental: 'diamond',
   'learning-lab': 'square',
   blocked: 'blocked',
+  verified: 'disc',
+  'pending-verification': 'half',
+  'issue-identified': 'triangle',
+  explored: 'diamond',
+  proposed: 'ring',
 };
 
 const { status, iconOnly = false, class: className } = Astro.props;
@@ -85,6 +101,7 @@ const live = shape === 'disc' || shape === 'half';
         <path d="M6 1.4 10.6 6 6 10.6 1.4 6z" fill="none" stroke="currentColor" stroke-width="1.5" />
       )
     }
+    {shape === 'triangle' && <path d="M6 1.6 10.8 10H1.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />}
     {shape === 'square' && <rect x="2" y="2" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />}
     {
       shape === 'blocked' && (

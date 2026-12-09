@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('primary nav links reach live pages; Lab and Writing hidden while unpublished', async ({
+test('primary nav links reach live pages; Lab and Writing hidden while unpublished, Achievements and AWS Labs shown', async ({
   page,
   request,
   isMobile,
@@ -13,6 +13,8 @@ test('primary nav links reach live pages; Lab and Writing hidden while unpublish
   expect(hrefs.length).toBeGreaterThan(3);
   expect(hrefs.some((h) => h?.startsWith('/lab'))).toBe(false);
   expect(hrefs.some((h) => h?.startsWith('/writing'))).toBe(false);
+  expect(hrefs).toContain('/achievements');
+  expect(hrefs).toContain('/aws-labs');
   for (const h of hrefs) expect((await request.get(h as string)).status(), h as string).toBe(200);
 });
 

@@ -4,7 +4,7 @@ import { profile } from '@/data/profile';
 import { showDrafts } from '@/data/site';
 import { byDateDesc, isVisible } from './visibility';
 
-type DatedKey = 'writing' | 'labs' | 'journal' | 'troubleshooting';
+type DatedKey = 'writing' | 'achievements' | 'awsLabs' | 'labs' | 'journal' | 'troubleshooting';
 
 /** Entries visible in the current content mode, newest first. */
 export async function getVisible<C extends DatedKey>(collection: C): Promise<CollectionEntry<C>[]> {
@@ -30,15 +30,19 @@ let navCache: NavVisibility | undefined;
 
 export async function getNavVisibility(): Promise<NavVisibility> {
   if (!navCache) {
-    const [labs, journal, troubleshooting, writing] = await Promise.all([
+    const [labs, journal, troubleshooting, writing, achievements, awsLabs] = await Promise.all([
       getVisible('labs'),
       getVisible('journal'),
       getVisible('troubleshooting'),
       getVisible('writing'),
+      getVisible('achievements'),
+      getVisible('awsLabs'),
     ]);
     navCache = {
       lab: labs.length + journal.length + troubleshooting.length > 0,
       writing: writing.length > 0,
+      achievements: achievements.length > 0,
+      awsLabs: awsLabs.length > 0,
       experience: profile.showExperience,
     };
   }

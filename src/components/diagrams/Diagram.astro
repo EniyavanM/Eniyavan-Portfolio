@@ -31,7 +31,15 @@ const edges = spec.edges.map((e) => {
 });
 const titleId = `dg-${id}-title`;
 const descId = `dg-${id}-desc`;
-const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
+const stateWord = {
+  planned: 'planned',
+  experimental: 'experimental',
+  unverified: 'unverified',
+} as const;
+const DASH = { async: '8 3 1.5 3', failure: '1.5 3.5' } as const;
+const hasAsync = spec.edges.some((e) => e.flow === 'async');
+const hasFailure = spec.edges.some((e) => e.flow === 'failure');
+const hasUnverified = spec.nodes.some((n) => n.state === 'unverified');
 ---
 
 <figure class="not-prose my-10" data-diagram={id}>
@@ -75,7 +83,7 @@ const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
               fill="none"
               class="stroke-current"
               stroke-width="1.25"
-              stroke-dasharray={e.dashed ? '5 4' : undefined}
+              stroke-dasharray={e.dashed ? '5 4' : e.flow ? DASH[e.flow] : undefined}
             />
             <polygon points={arrowHead(e.points)} class="fill-current" />
             {e.label && (
@@ -100,7 +108,7 @@ const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
       {
         spec.nodes.map((n) => {
           const r = rectOf(n);
-          const dashed = n.state === 'planned' || n.state === 'experimental';
+          const dashed = n.state === 'planned' || n.state === 'experimental' || n.state === 'unverified';
           return (
             <g>
               <rect
@@ -131,7 +139,7 @@ const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
                   text-anchor="middle"
                   class="fill-muted font-mono text-[10.5px]"
                 >
-                  {[n.sub, dashed ? stateWord[n.state as 'planned' | 'experimental'] : null].filter(Boolean).join(' · ')}
+                  {[n.sub, dashed ? stateWord[n.state as keyof typeof stateWord] : null].filter(Boolean).join(' · ')}
                 </text>
               )}
             </g>
@@ -143,7 +151,10 @@ const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
   {
     caption && (
       <figcaption class="mt-3 max-w-[70ch] text-data text-muted">
-        <span class="font-medium text-fg">{spec.title}.</span> Dashed outlines mark planned or experimental parts.
+        <span class="font-medium text-fg">{spec.title}.</span> Solid lines are direct requests.
+        {hasAsync && ' Dash-dot lines are asynchronous messages or events.'}
+        {hasFailure && ' Dotted lines are failure, retry or dead-letter paths.'}
+        {' '}Dashed outlines mark {hasUnverified ? 'unverified, ' : ''}planned or experimental parts.
       </figcaption>
     )
   }
@@ -157,6 +168,8 @@ const stateWord = { planned: 'planned', experimental: 'experimental' } as const;
             {e.fromLabel} → {e.toLabel}
             {e.label ? ` (${e.label})` : ''}
             {e.dashed ? ' — planned or experimental' : ''}
+            {e.flow === 'async' ? ' — asynchronous' : ''}
+            {e.flow === 'failure' ? ' — failure path' : ''}
           </li>
         ))
       }

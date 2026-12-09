@@ -1,0 +1,105 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import ServiceTable from '@/components/aws-labs/ServiceTable.astro';
+import StatusList from '@/components/aws-labs/StatusList.astro';
+import TroubleshootCase from '@/components/aws-labs/TroubleshootCase.astro';
+import Diagram from '@/components/diagrams/Diagram.astro';
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import DocLayout from '@/layouts/DocLayout.astro';
+import { getAwsLabs, taskLabel } from '@/utils/aws-labs';
+import { formatDate } from '@/utils/dates';
+import { breadcrumbJsonLd } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  const labs = await getAwsLabs();
+  return labs.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: labs[i - 1], next: labs[i + 1] },
+  }));
+}
+type Lab = CollectionEntry<'awsLabs'>;
+const { entry, prev, next } = Astro.props as { entry: Lab; prev?: Lab; next?: Lab };
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const label = taskLabel(data.task);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'AWS Labs', href: '/aws-labs' },
+  { label, href: `/aws-labs/${entry.id}` },
+];
+const generated = [
+  ...(data.diagram ? [{ depth: 2, slug: 'architecture', text: 'Architecture' }] : []),
+  { depth: 2, slug: 'services', text: 'Services and responsibilities' },
+  ...(data.troubleshooting.length
+    ? [{ depth: 2, slug: 'troubleshooting', text: 'Troubleshooting' }]
+    : []),
+  ...(data.checks.length ? [{ depth: 2, slug: 'status', text: 'Verification status' }] : []),
+];
+const h2 =
+  'mt-12 border-t border-line pt-5 text-[1.5rem] leading-tight font-semibold tracking-tight scroll-mt-24';
+---
+
+<DocLayout
+  title={`${label}: ${data.title}`}
+  description={data.summary}
+  type="article"
+  heading={data.title}
+  lede={data.summary}
+  crumbs={crumbs}
+  headings={[...generated, ...headings]}
+  jsonLd={[breadcrumbJsonLd(crumbs)]}
+>
+  <dl slot="meta" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-data sm:grid-cols-4">
+    <div class="bg-bg p-3.5"><dt class="text-muted">Lab</dt><dd class="mt-1 font-mono">{label}</dd></div>
+    <div class="col-span-2 bg-bg p-3.5 sm:col-span-1"><dt class="text-muted">Status</dt><dd class="mt-1"><StatusMark status={data.status} /></dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Area</dt><dd class="mt-1">{data.area}</dd></div>
+    <div class="bg-bg p-3.5"><dt class="text-muted">Date</dt><dd class="mt-1 font-mono"><time datetime={data.date}>{formatDate(data.date)}</time></dd></div>
+  </dl>
+
+  <div slot="before" class="mb-4">
+    <DraftBadge draft={data.draft} />
+    <p class="mt-4 rounded-sm border border-line p-4 text-muted">
+      A hands-on lab built around a realistic business scenario, not a production system. Every claim below carries a status:
+      only items marked <span class="text-fg">Implemented and verified</span> were tested end to end.
+    </p>
+
+    {
+      data.diagram && (
+        <>
+          <h2 id="architecture" class={h2}>Architecture</h2>
+          <Diagram id={data.diagram} />
+        </>
+      )
+    }
+
+    <h2 id="services" class={h2}>Services and responsibilities</h2>
+    <div class="prose-doc mt-4"><ServiceTable services={data.services} /></div>
+
+    {
+      data.troubleshooting.length > 0 && (
+        <>
+          <h2 id="troubleshooting" class={h2}>Troubleshooting</h2>
+          <p class="mt-3 max-w-[70ch] text-muted">What broke, how I found the cause, and how I checked the fix.</p>
+          {data.troubleshooting.map((c, i) => <TroubleshootCase n={i + 1} {...c} />)}
+        </>
+      )
+    }
+
+    {
+      data.checks.length > 0 && (
+        <>
+          <h2 id="status" class={h2}>Verification status</h2>
+          <div class="mt-4"><StatusList checks={data.checks} /></div>
+        </>
+      )
+    }
+  </div>
+
+  <Content />
+
+  <nav slot="after" aria-label="Other labs" class="mt-14 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
+    {prev && <a href={`/aws-labs/${prev.id}`} class="rounded-sm border border-line p-4 no-underline hover:border-line-strong"><span class="block text-data text-muted">← {taskLabel(prev.data.task)}</span>{prev.data.title}</a>}
+    {next && <a href={`/aws-labs/${next.id}`} class="rounded-sm border border-line p-4 no-underline hover:border-line-strong sm:col-start-2 sm:text-right"><span class="block text-data text-muted">{taskLabel(next.data.task)} →</span>{next.data.title}</a>}
+  </nav>
+</DocLayout>

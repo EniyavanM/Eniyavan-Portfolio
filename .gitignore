@@ -29,3 +29,7 @@ Thumbs.db
 # agent scratch
 .superpowers/
 resume-preview/
+
+# Private personal notes
+src/context/contact.txt
+src/context/

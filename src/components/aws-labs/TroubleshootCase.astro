@@ -1,0 +1,78 @@
+---
+/** One troubleshooting case: problem, evidence, root cause, fix and how the fix was checked. */
+import StatusMark from '@/components/ui/StatusMark.astro';
+import type { AwsLabStatus } from '@/data/categories';
+
+interface Props {
+  n: number;
+  title: string;
+  status: AwsLabStatus;
+  symptoms: string;
+  error?: string;
+  investigation: string[];
+  rootCause: string;
+  resolution: string;
+  validation: string;
+  prevention: string[];
+  skills: string[];
+}
+const p = Astro.props;
+---
+
+<section class="not-prose mt-6 rounded-sm border border-line" aria-labelledby={`case-${p.n}`}>
+  <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line px-5 py-4">
+    <h3 id={`case-${p.n}`} class="text-h3 font-semibold">
+      <span class="font-mono text-data text-muted">Case {String(p.n).padStart(2, '0')}</span>
+      <span class="mt-1 block">{p.title}</span>
+    </h3>
+    <StatusMark status={p.status} class="text-data text-muted sm:pt-1" />
+  </header>
+  <div class="space-y-4 px-5 py-4">
+    <div>
+      <p class="text-data text-muted">What I saw</p>
+      <p class="mt-1">{p.symptoms}</p>
+    </div>
+    {
+      p.error && (
+        <div>
+          <p class="text-data text-muted">Error (sanitized)</p>
+          <pre class="mt-1 overflow-x-auto rounded-xs border border-line bg-surface p-3 font-mono text-data whitespace-pre-wrap break-words"><code>{p.error}</code></pre>
+        </div>
+      )
+    }
+    <div>
+      <p class="text-data text-muted">Root cause</p>
+      <p class="mt-1">{p.rootCause}</p>
+    </div>
+    <div>
+      <p class="text-data text-muted">Resolution</p>
+      <p class="mt-1">{p.resolution}</p>
+    </div>
+    <details class="group">
+      <summary class="cursor-pointer select-none text-data text-muted hover:text-fg">Investigation, validation and prevention</summary>
+      <div class="mt-3 space-y-4">
+        <div>
+          <p class="text-data text-muted">Investigation</p>
+          <ol class="mt-1 list-decimal space-y-1 pl-5">{p.investigation.map((s) => <li>{s}</li>)}</ol>
+        </div>
+        <div>
+          <p class="text-data text-muted">Validation</p>
+          <p class="mt-1">{p.validation}</p>
+        </div>
+        {
+          p.prevention.length > 0 && (
+            <div>
+              <p class="text-data text-muted">Preventing it next time</p>
+              <ul class="mt-1 list-disc space-y-1 pl-5">{p.prevention.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          )
+        }
+      </div>
+    </details>
+    {
+      p.skills.length > 0 && (
+        <p class="text-data text-muted">Skills shown: {p.skills.join(' · ')}</p>
+      )
+    }
+  </div>
+</section>

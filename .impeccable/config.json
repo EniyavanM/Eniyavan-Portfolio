@@ -20,6 +20,12 @@
         "value": "geist-708d0acfbf905a0c fallback: arial",
         "createdAt": "2026-12-08T10:57:43.520Z",
         "reason": "user confirmed: approved Geist + Geist Mono in design decisions; Astro Fonts API hashed family names"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "geist mono-5d69d6ec29828ee6 fallback: courier new",
+        "createdAt": "2026-12-09T06:05:21.237Z",
+        "reason": "Claude: Astro Fonts API auto-generates this metric-matched fallback face for Geist Mono, which DESIGN.md declares; not a separate font choice"
       }
     ]
   }

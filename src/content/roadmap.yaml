@@ -7,14 +7,11 @@
   note: Building the three-tier lab and documenting each failure.
   evidence:
     projects: [aws-cloud-infrastructure]
-    labs: [alb-health-checks]
     troubleshooting: [private-subnet-no-internet]
 - id: iam
   topic: IAM and least-privilege policies
   category: security
   stage: learning
-  evidence:
-    labs: [iam-role-for-ec2]
 - id: docker
   topic: Docker and container networking
   category: docker

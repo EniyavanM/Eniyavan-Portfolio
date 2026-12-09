@@ -1,0 +1,59 @@
+---
+import DraftBadge from '@/components/ui/DraftBadge.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import StatusMark from '@/components/ui/StatusMark.astro';
+import Tag from '@/components/ui/Tag.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAwsLabs, taskLabel } from '@/utils/aws-labs';
+
+const labs = await getAwsLabs();
+---
+
+<BaseLayout title="AWS Labs" description="Hands-on AWS cloud engineering labs by Eniyavan M.: architecture, implementation, troubleshooting and lessons learned.">
+  <PageHeader
+    title="AWS Labs"
+    lede="Hands-on AWS labs built around real business scenarios. Each one documents the architecture, what I built, what broke, how I found the cause, and what is still unverified."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'AWS Labs', href: '/aws-labs' }]}
+  />
+  <section class="container-page mt-10" aria-label="Labs">
+    {labs.length === 0 && <p class="py-12 text-muted">No published labs yet.</p>}
+    <ol class="grid gap-6 md:grid-cols-2">
+      {
+        labs.map((lab) => (
+          <li class="group relative flex flex-col rounded-sm border border-line p-6 hover:border-line-strong">
+            <div class="flex items-center justify-between gap-4 text-data">
+              <span class="font-mono text-muted">{taskLabel(lab.data.task)}</span>
+              <StatusMark status={lab.data.status} class="text-muted" />
+            </div>
+            <h2 class="mt-3 text-h3 font-semibold">
+              <a href={`/aws-labs/${lab.id}`} class="no-underline after:absolute after:inset-0 group-hover:text-accent-strong">
+                {lab.data.title}
+              </a>
+            </h2>
+            <p class="mt-1 text-data text-muted">{lab.data.area}</p>
+            <p class="mt-3 text-muted">{lab.data.summary}</p>
+            {lab.data.concepts.length > 0 && (
+              <p class="mt-3 text-data">
+                <span class="text-muted">Concepts: </span>
+                {lab.data.concepts.slice(0, 4).join(' · ')}
+              </p>
+            )}
+            <ul class="mt-4 flex flex-wrap gap-2" aria-label="AWS services">
+              {lab.data.services.slice(0, 6).map((s) => (
+                <li><Tag>{s.name}</Tag></li>
+              ))}
+            </ul>
+            <p class="mt-auto flex items-center justify-between gap-4 pt-5 text-data">
+              <span>
+                {lab.data.troubleshooting.length > 0
+                  ? `${lab.data.troubleshooting.length} troubleshooting case${lab.data.troubleshooting.length > 1 ? 's' : ''}`
+                  : ''}
+              </span>
+              <DraftBadge draft={lab.data.draft} />
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>

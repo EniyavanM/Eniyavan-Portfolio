@@ -8,7 +8,6 @@ environment: Lab AWS account, Amazon Linux 2023, Nginx, ALB in two public subnet
 impact: moderate
 resolved: true
 rootCause: The instance security group allowed port 80 only from my IP address, so the load balancer's health checks were dropped.
-relatedLabs: [alb-health-checks]
 draft: true
 ---
 

@@ -22,6 +22,7 @@
     "new:lab": "node scripts/new-entry.mjs lab",
     "new:learning": "node scripts/new-entry.mjs learning",
     "new:troubleshooting": "node scripts/new-entry.mjs troubleshooting",
+    "new:aws-lab": "node scripts/new-aws-lab.mjs",
     "content:scan": "node scripts/content-scan.mjs"
   },
   "dependencies": {

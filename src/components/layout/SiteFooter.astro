@@ -61,7 +61,7 @@ const contacts = [
       </ul>
     </nav>
 
-    <div class="md:col-span-4">
+    <div class="min-w-0 md:col-span-4">
       <h2 class="text-data font-medium text-muted">Reach me</h2>
       {
         contacts.length > 0 ? (
@@ -70,12 +70,12 @@ const contacts = [
               <li>
                 <a
                   href={c.href}
-                  class="inline-flex items-center gap-2.5 text-fg no-underline hover:text-accent-strong"
+                  class="inline-flex max-w-full items-center gap-2.5 text-fg no-underline hover:text-accent-strong"
                   {...(c.icon === 'mail' ? {} : { rel: 'me noopener noreferrer', target: '_blank' })}
                 >
                   {c.icon === 'mail' ? <Mail size={16} aria-hidden="true" /> : <BrandIcon name={c.icon} />}
                   <span class="sr-only">{c.label}: </span>
-                  <span>{c.value}</span>
+                  <span class="min-w-0 break-all">{c.value}</span>
                 </a>
               </li>
             ))}

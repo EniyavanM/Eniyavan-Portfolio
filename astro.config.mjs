@@ -36,6 +36,8 @@ if (!['labs', 'journal', 'troubleshooting'].some((c) => hasPublished(`src/conten
   NON_INDEXABLE.push('/lab');
 }
 if (!hasPublished('src/content/writing')) NON_INDEXABLE.push('/writing');
+if (!hasPublished('src/content/achievements')) NON_INDEXABLE.push('/achievements');
+if (!hasPublished('src/content/aws-labs')) NON_INDEXABLE.push('/aws-labs');
 
 export default defineConfig({
   site,

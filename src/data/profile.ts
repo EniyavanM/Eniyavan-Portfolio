@@ -52,10 +52,10 @@ export const profile: Profile = {
   location: '[City, Country]',
   region: 'ap-south-1',
   timezone: 'Asia/Kolkata',
-  email: 'you@example.com',
+  email: 'eniyavan7778@gmail.com',
   links: {
-    github: null,
-    linkedin: null,
+    github: 'https://github.com/EniyavanM',
+    linkedin: 'https://www.linkedin.com/in/eniyavanm/',
   },
   education: {
     degree: '[Degree, Major]',

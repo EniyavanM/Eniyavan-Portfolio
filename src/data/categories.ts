@@ -63,3 +63,14 @@ export const ROADMAP_STAGE_LABELS: Record<RoadmapStage, string> = {
   planned: 'Planned',
   completed: 'Completed',
 };
+
+/** Honesty labels for AWS Labs. Every claim on a case study carries one of these. */
+export const AWS_LAB_STATUSES = [
+  'verified',
+  'pending-verification',
+  'in-progress',
+  'issue-identified',
+  'explored',
+  'proposed',
+] as const;
+export type AwsLabStatus = (typeof AWS_LAB_STATUSES)[number];
