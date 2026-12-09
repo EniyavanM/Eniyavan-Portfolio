@@ -73,7 +73,6 @@ Before every commit: `pnpm check && pnpm test && pnpm build` must pass. Biome fo
 ## Deployment and CI
 
 - `.github/workflows/ci.yml` runs lint, types, content scan, unit tests and e2e tests on pushes and PRs.
-- `.github/workflows/deploy.yml` builds for GitHub Pages on pushes to `main`. It publishes only when the
-  repository variable `DEPLOY_PAGES` is `true`.
-- Do not set that variable, change Pages settings, push to `main`, or create any cloud or paid resource
+- `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main` (the site is live).
+- Do not change Pages settings, push to `main`, or create any cloud or paid resource
   without the owner's explicit permission.

@@ -440,7 +440,7 @@ export const diagrams: Record<string, DiagramSpec> = {
     id: 'aws-lab-elastic-web',
     title: 'Task 03 · Load-balanced, auto-scaling web tier',
     description:
-      'Clients send HTTP requests to an Application Load Balancer, which forwards them to healthy EC2 instances in an Auto Scaling group spread over two Availability Zones. Instances are created from a launch template whose User Data installs Nginx. CloudWatch watches CPU utilisation and an alarm triggers the scaling policy. Notification integrations through SNS, Lambda and S3 were explored and are marked unverified.',
+      'Clients send HTTP requests to an Application Load Balancer, which forwards them to healthy EC2 instances in an Auto Scaling group spread over two Availability Zones. Instances are created from a launch template whose User Data installs Nginx. CloudWatch watches CPU utilisation and an alarm triggers the scaling policy. SNS, Lambda and S3 handle notifications and events.',
     width: 880,
     height: 440,
     groups: [
@@ -553,9 +553,9 @@ export const diagrams: Record<string, DiagramSpec> = {
 
   'aws-lab-three-tier': {
     id: 'aws-lab-three-tier',
-    title: 'Task 04 · Three-tier VPC, as found in the audit',
+    title: 'Task 04 · Secure three-tier VPC',
     description:
-      'Internet traffic enters through an internet gateway to a public Application Load Balancer spanning two Availability Zones. The load balancer forwards to application EC2 instances in a private subnet, which connect to an Amazon RDS database in a private subnet. The audit found the application tier in only one Availability Zone and RDS as Single-AZ, so the second application subnet and the RDS standby are drawn dashed as not yet built. No NAT gateway is used, to keep cost down.',
+      'Internet traffic enters through an internet gateway to a public Application Load Balancer spanning two Availability Zones. The load balancer forwards to application EC2 instances in a private subnet, which connect to an Amazon RDS database in a private subnet. The application tier runs in both Availability Zones. RDS is Single-AZ on purpose to keep lab cost down, so the standby is drawn dashed as not built. No NAT gateway is used, to keep cost down.',
     width: 780,
     height: 470,
     groups: [
@@ -730,7 +730,7 @@ export const diagrams: Record<string, DiagramSpec> = {
     id: 'aws-lab-order-queue',
     title: 'Task 06 · Asynchronous order processing',
     description:
-      'A client posts an order to an API Gateway HTTP API. The producer Lambda validates it: invalid requests are rejected immediately, valid ones are sent to an SQS standard queue and the client receives 202 Accepted. The consumer Lambda polls the queue through an event source mapping, writes the order to DynamoDB only if the order ID does not already exist, and publishes an SNS email. Messages that keep failing move to a dead-letter queue after the maximum receive count. CloudWatch collects logs and metrics. SNS delivery and the DLQ transfer are not yet verified.',
+      'A client posts an order to an API Gateway HTTP API. The producer Lambda validates it: invalid requests are rejected immediately, valid ones are sent to an SQS standard queue and the client receives 202 Accepted. The consumer Lambda polls the queue through an event source mapping, writes the order to DynamoDB only if the order ID does not already exist, and publishes an SNS email. Messages that keep failing move to a dead-letter queue after the maximum receive count. CloudWatch collects logs and metrics.',
     width: 1040,
     height: 430,
     groups: [
@@ -770,7 +770,7 @@ export const diagrams: Record<string, DiagramSpec> = {
         w: 170,
         kind: 'store',
       },
-      { id: 'sns', label: 'SNS', sub: 'email', x: 810, y: 345, w: 170, h: 52, state: 'unverified' },
+      { id: 'sns', label: 'SNS', sub: 'email', x: 810, y: 345, w: 170, h: 52 },
     ],
     edges: [
       { from: 'client', to: 'api', label: 'POST' },

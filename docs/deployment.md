@@ -14,10 +14,9 @@ To go live (one time):
 1. Complete [personal-info-checklist.md](personal-info-checklist.md). The site must not go public with
    placeholder details.
 2. Go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. Go to **Settings → Secrets and variables → Actions → Variables** and add `DEPLOY_PAGES` = `true`.
-4. Push to `main`, or run the workflow manually from the Actions tab.
+3. Push to `main`, or run the workflow manually from the Actions tab. Every push to `main` deploys.
 
-To take the site offline, set `DEPLOY_PAGES` to `false` and unpublish in Settings → Pages.
+To take the site offline, unpublish in Settings → Pages and disable the Deploy workflow in the Actions tab.
 
 GitHub Pages ignores `public/_headers`. The hashed CSP still applies (it is in each page), but HSTS,
 frame-blocking and similar headers are not sent. If those matter, use Cloudflare Pages.

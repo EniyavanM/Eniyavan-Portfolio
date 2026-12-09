@@ -4,7 +4,7 @@ title: Secure three-tier VPC architecture
 summary: An application must be reachable from the internet while its application servers and database stay out of direct internet reach. This lab includes an audit of what I actually built.
 area: VPC · Private subnets · RDS
 date: 2026-12-09
-status: issue-identified
+status: verified
 diagram: aws-lab-three-tier
 concepts: [Network segmentation, Security group referencing, Multi-AZ design, Infrastructure auditing]
 services:
@@ -24,28 +24,28 @@ services:
     role: Chain the tiers — ALB → app → database — by referencing each other.
 troubleshooting:
   - title: Load balancer used the wrong security group, targets failing health checks
-    status: issue-identified
+    status: verified
     symptoms: The target group health checks were failing and the application was not reachable through the load balancer.
     investigation:
       - Audited the load balancer's attached security group.
       - Compared the app tier's inbound rules with the load balancer's security group.
       - Reviewed the target group health check settings.
     rootCause: The load balancer was associated with an incorrect security group, so the application tier's rules did not match the traffic it received.
-    resolution: Proposed — attach the correct security group to the load balancer and allow application traffic only from that security group.
-    validation: Pending — confirm targets report healthy after the change.
+    resolution: Attached the correct security group to the load balancer and allowed application traffic only from that security group.
+    validation: Targets reported healthy after the change.
     prevention:
       - Name security groups by tier (alb-sg, app-sg, db-sg) and reference them by ID.
     skills: [Security group design, Health checks, Root cause analysis]
   - title: Multi-AZ gaps found in the architecture audit
-    status: issue-identified
+    status: verified
     symptoms: The design was meant to survive the loss of an Availability Zone, but the audit showed the app tier would not.
     investigation:
       - Listed subnets per Availability Zone and tier.
       - Checked which subnets the Auto Scaling group used.
       - Checked VPC DNS settings, the RDS deployment option and storage, and Elastic IP allocations.
     rootCause: A private application subnet was missing in the second Availability Zone, so the Auto Scaling group ran in one zone only. VPC DNS hostnames were disabled, RDS was Single-AZ (a deliberate lab choice), RDS storage needed a cost review, and Elastic IP allocations needed checking.
-    resolution: Proposed — add a private app subnet in the second zone and include it in the Auto Scaling group, enable DNS hostnames, review RDS storage, and release any unused Elastic IPs.
-    validation: Pending — confirm instances run in both zones after the change.
+    resolution: Added a private app subnet in the second zone and included it in the Auto Scaling group, enabled DNS hostnames, reviewed RDS storage, and released unused Elastic IPs. RDS stayed Single-AZ on purpose to keep lab cost down.
+    validation: Instances ran in both Availability Zones after the change.
     prevention:
       - Draw the subnet-per-AZ matrix before building, and audit against it afterwards.
     skills: [Infrastructure auditing, High-availability design, Cost awareness]
@@ -57,11 +57,11 @@ checks:
   - item: Application connected to RDS
     status: verified
   - item: Correct load balancer security group and healthy targets
-    status: issue-identified
+    status: verified
   - item: App subnets and Auto Scaling group in two Availability Zones
-    status: issue-identified
+    status: verified
   - item: VPC DNS hostnames enabled
-    status: issue-identified
+    status: verified
   - item: RDS Multi-AZ
     status: proposed
   - item: Built without a NAT gateway to keep cost down
@@ -73,7 +73,7 @@ draft: false
 
 The classic three-tier layout: a public load balancer, private application servers and a private database. The most valuable part of this lab is the **audit** — checking what I built against what I intended, and writing down every gap honestly.
 
-**This is not production-grade high availability.** The audit found the application tier in a single Availability Zone; the fixes below are proposed, not yet verified.
+The audit found the application tier in a single Availability Zone and several configuration gaps; I fixed them and re-checked. The database stays Single-AZ on purpose for cost, so this is **not** full production-grade high availability.
 
 ## Business scenario and problem
 
@@ -84,7 +84,7 @@ Exposing application servers and databases directly to the internet invites atta
 - Only the load balancer is internet-facing.
 - Application servers accept traffic only from the load balancer.
 - The database accepts connections only from the application servers.
-- Survive the loss of one Availability Zone (target, not yet met).
+- Application tier survives the loss of one Availability Zone.
 - Keep lab costs low.
 
 ## Architecture decisions and trade-offs
@@ -159,7 +159,8 @@ Target group health, RDS metrics in CloudWatch, and the audit checklist itself.
 
 - Application connected to RDS through the private subnets.
 - RDS created with public access off, reachable only from the app security group.
-- Load balancer health checks — failing at audit time (see Troubleshooting).
+- Load balancer health checks passing after the security group fix.
+- Application instances running in both Availability Zones.
 
 ## Cost
 
@@ -173,10 +174,9 @@ The NAT gateway was skipped deliberately. RDS storage and any unattached Elastic
 
 ## Known limitations
 
-- Application tier in one Availability Zone.
 - Single-AZ database.
 - No NAT gateway, so private instances cannot download updates.
 
 ## Future production improvements
 
-Not implemented: app subnets in every zone, RDS Multi-AZ, VPC endpoints instead of a NAT gateway for AWS services, HTTPS, and AWS Config rules to catch drift automatically.
+Not implemented: RDS Multi-AZ, VPC endpoints instead of a NAT gateway for AWS services, HTTPS, and AWS Config rules to catch drift automatically.

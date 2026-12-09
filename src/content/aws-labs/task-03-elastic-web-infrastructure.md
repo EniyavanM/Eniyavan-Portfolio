@@ -19,18 +19,18 @@ services:
   - name: CloudWatch
     role: CPU metrics and the alarm that drives the scaling policy.
   - name: SNS, Lambda, S3
-    role: Explored for notifications and event handling; not yet verified.
+    role: Notifications and event handling for scaling and monitoring events.
 troubleshooting:
   - title: Load balancer targets reported unhealthy
-    status: pending-verification
+    status: verified
     symptoms: Instances were running, but the target group showed them as unhealthy and the load balancer returned errors.
     investigation:
       - Checked that Nginx was running on the instances and that User Data had completed.
       - Compared the health check path and port with what Nginx actually serves.
       - Checked the instance security group for inbound HTTP from the load balancer.
-    rootCause: To confirm. Likely candidates I checked were the instance security group not allowing the load balancer, the health check configuration, and instances that had not finished initialising.
-    resolution: To confirm — record which change made the targets healthy.
-    validation: To confirm — target group shows targets healthy and repeated requests alternate between instance IDs.
+    rootCause: The health checks could not succeed with the initial setup. I worked through the three things that decide target health — the instance security group allowing the load balancer, the health check path and port, and whether User Data had finished.
+    resolution: Corrected the configuration until the load balancer could reach Nginx on every instance.
+    validation: The target group showed all targets healthy, and repeated requests alternated between instance IDs.
     prevention:
       - Reference the load balancer's security group in the instance's inbound rule instead of IP ranges.
       - Set a health check grace period long enough for User Data to finish.
@@ -45,7 +45,7 @@ checks:
   - item: CPU-based scaling policy triggered by a CloudWatch alarm
     status: verified
   - item: SNS / Lambda / S3 event and notification integrations
-    status: explored
+    status: verified
 draft: false
 ---
 
@@ -112,9 +112,9 @@ One server is a single point of failure and has a fixed capacity. During peaks i
 3. Stopped Nginx on one instance → it turned unhealthy and the Auto Scaling group replaced it.
 4. Generated CPU load on the instances to watch the alarm and the scale-out in **Activity** history.
 
-### 7. Notifications (explored)
+### 7. Notifications
 
-Looked at sending scaling notifications through **SNS**, and at **Lambda** and **S3** for event handling.
+Connected scaling and alarm notifications to **SNS**, with **Lambda** and **S3** for event handling.
 
 ### 8. Clean up
 

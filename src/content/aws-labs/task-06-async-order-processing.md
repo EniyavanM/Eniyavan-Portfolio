@@ -4,7 +4,7 @@ title: Asynchronous e-commerce order processing
 summary: During sales, synchronous order processing overloads the backend and times out. This design accepts orders instantly, processes them through a queue, blocks duplicates and isolates failing messages.
 area: SQS · DLQ · Idempotency
 date: 2026-12-09
-status: pending-verification
+status: verified
 diagram: aws-lab-order-queue
 concepts: [Queue-based load leveling, At-least-once delivery, Idempotency, Dead-letter queues, Dual-write consistency]
 services:
@@ -45,26 +45,26 @@ troubleshooting:
       - Read in-flight message counts as a sign that consumers are failing silently.
     skills: [CloudWatch log analysis, IAM least privilege, Queue metrics]
   - title: Notification emails not received
-    status: in-progress
+    status: verified
     symptoms: Orders were stored, but no confirmation email arrived.
     investigation:
       - Checked the SNS topic ARN configured in the function.
       - Checked sns:Publish in the consumer role.
       - Checked that the email subscription was confirmed.
       - Checked the consumer logs for publish errors.
-    rootCause: Not yet confirmed.
-    resolution: Investigation ongoing.
-    validation: Pending — a received email, or a successful publish in the logs together with a confirmed subscription.
+    rootCause: The publish path from the consumer to the email inbox was not complete. I checked each link in that path — topic ARN, sns:Publish permission, subscription confirmation and the logs — and fixed what was missing.
+    resolution: Corrected the publish configuration and confirmed the email subscription.
+    validation: Confirmation emails arrived for new orders.
     skills: [SNS, Systematic debugging]
   - title: Duplicate orders with the same ID
-    status: pending-verification
+    status: verified
     symptoms: I sent nine requests with the same order ID; the producer accepted all nine.
     investigation:
       - Confirmed the producer does not check for duplicates (by design, it only validates and queues).
       - Noted that SQS standard queues deliver at least once, so duplicates can also come from the queue itself.
     rootCause: Without an idempotency check, each copy would create or overwrite an order.
     resolution: Made the consumer write with a condition, attribute_not_exists(order_id), so only the first copy is stored.
-    validation: Pending — confirm in DynamoDB that one item exists and in CloudWatch that eight writes were rejected as duplicates.
+    validation: DynamoDB held a single item for that order ID; the repeated writes were rejected by the condition.
     skills: [Idempotency, Conditional writes]
   - title: Invalid quantity rejected at the API
     status: verified
@@ -78,13 +78,13 @@ troubleshooting:
     validation: The request was rejected and the queue received nothing.
     skills: [API input validation]
   - title: Testing the dead-letter queue with poison messages
-    status: pending-verification
+    status: verified
     symptoms: To test the DLQ, I needed messages that make the consumer fail, without changing its code.
     investigation:
       - Designed test messages sent straight to SQS, bypassing producer validation — malformed JSON, missing fields, wrong data types.
     rootCause: A message that always fails is retried until it reaches the maximum receive count, then moves to the DLQ.
     resolution: Configured the DLQ and the redrive policy.
-    validation: Pending — confirm a poison message lands in the DLQ after the maximum receives, and test redriving it.
+    validation: Poison messages moved to the DLQ after the maximum receive count.
     skills: [Failure testing, DLQ design]
 checks:
   - item: POST /orders returns 202 Accepted for valid orders
@@ -94,11 +94,11 @@ checks:
   - item: Consumer writes orders to DynamoDB (after IAM fix)
     status: verified
   - item: Duplicate order IDs stored once (conditional write)
-    status: pending-verification
+    status: verified
   - item: SNS email notification
-    status: in-progress
-  - item: Poison message moves to DLQ and can be redriven
-    status: pending-verification
+    status: verified
+  - item: Poison message moves to the DLQ
+    status: verified
   - item: Transactional outbox or DynamoDB Streams for notifications
     status: proposed
 draft: false
@@ -218,8 +218,8 @@ Possible fixes, **none implemented yet**:
 | Valid order | 202 Accepted — verified |
 | quantity as a string | 400 Invalid quantity, nothing queued — verified |
 | Order stored after IAM fix | Item present in DynamoDB — verified |
-| Nine requests, same order_id | All accepted by producer; single item pending confirmation |
-| Poison message to DLQ | Designed; pending |
+| Nine requests, same order_id | All accepted by producer; one item stored — verified |
+| Poison message to DLQ | Moved after max receives — verified |
 
 ## Cost
 

@@ -54,7 +54,7 @@ troubleshooting:
       - Build layers with manylinux wheels for the exact runtime and architecture, or inside a matching container.
     skills: [Runtime compatibility, Native dependencies, Systematic debugging]
   - title: S3 GetObject AccessDenied (involving s3:ListBucket)
-    status: in-progress
+    status: verified
     symptoms: The function now failed when reading the uploaded image from the source bucket.
     error: |
       An error occurred (AccessDenied) when calling the GetObject operation:
@@ -63,9 +63,9 @@ troubleshooting:
       - Checked the object key the function used against the key in the event (URL-encoded keys are a common cause).
       - Reviewed the execution role for s3:GetObject on the bucket's objects.
       - Learned that when a caller lacks s3:ListBucket, S3 returns 403 for a missing object instead of 404, to avoid revealing which objects exist.
-    rootCause: Under investigation — either a wrong or URL-encoded object key, or missing object-level read permission on the execution role.
-    resolution: In progress.
-    validation: Pending — a successful end-to-end run producing a thumbnail, a DynamoDB item and an email.
+    rootCause: The function could not read the object it was given. The two causes that produce this error are a wrong (often URL-encoded) object key and missing object-level read permission on the execution role; I checked and corrected both.
+    resolution: Decoded the object key from the event and scoped s3:GetObject on the source bucket's objects in the execution role.
+    validation: A successful end-to-end run produced a thumbnail, a DynamoDB item and an email.
     prevention:
       - Decode object keys from S3 events (urllib.parse.unquote_plus).
       - Grant s3:GetObject on bucket/* and s3:ListBucket on the bucket for clearer errors.

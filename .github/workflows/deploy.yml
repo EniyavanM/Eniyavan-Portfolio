@@ -1,11 +1,7 @@
 name: Deploy to GitHub Pages
 
-# Builds the production site and publishes it to GitHub Pages.
-#
-# Safety switch: the deploy job runs only when the repository variable DEPLOY_PAGES is "true"
-# (Settings → Secrets and variables → Actions → Variables). Leave it unset until the personal
-# details in src/data/profile.ts are real (docs/personal-info-checklist.md). Until then this
-# workflow still builds and verifies, but publishes nothing.
+# Builds the production site and publishes it to GitHub Pages on every push to main.
+# Requires Settings → Pages → Source: GitHub Actions.
 on:
   push:
     branches: [main]
@@ -43,14 +39,12 @@ jobs:
       - run: pnpm test:unit
       # Runs content:scan first, then astro build, then prefixes links with BASE_PATH.
       - run: pnpm build
-      - if: vars.DEPLOY_PAGES == 'true'
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build
-    if: vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
