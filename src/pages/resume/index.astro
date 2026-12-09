@@ -1,57 +1,36 @@
 ---
-import { existsSync } from 'node:fs';
-import ResumeDocument from '@/components/resume/ResumeDocument.astro';
-import ResumeSwitcher from '@/components/resume/ResumeSwitcher';
+import { Download } from '@lucide/astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
-import { getResume, RESUME_VARIANTS, resumePlaceholders } from '@/data/resume';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import '@/styles/resume.css';
 
-const resumes = RESUME_VARIANTS.map((v) => getResume(v));
-const missing = resumePlaceholders();
-const variants = resumes.map((r) => ({
-  value: r.variant,
-  label: r.title,
-  fileName: r.fileName,
-  hasPdf: existsSync(`public/resumes/${r.fileName}`),
-}));
+/** The owner's own resume PDF, served exactly as provided. Replace the file to update it. */
+const pdf = '/resumes/Eniyavan_M_Resume.pdf';
 ---
 
-<BaseLayout title="Resume" description="Two targeted, ATS-friendly resumes for Eniyavan M.: Software Developer, and Cloud & DevOps Engineer.">
-  <div class="print:hidden">
-    <PageHeader
-      title="Resume"
-      lede="Two versions of the same facts, ordered for the role. Both are single-page, ATS-friendly, and available as PDF."
-      crumbs={[{ label: 'Home', href: '/' }, { label: 'Resume', href: '/resume' }]}
-    />
-  </div>
-  <section class="container-page mt-10 print:m-0 print:p-0">
-    <div class="print:hidden">
-      <ResumeSwitcher client:load variants={variants} />
-      {
-        missing.length > 0 && (
-          <p class="mt-4 rounded-xs border border-warn/60 px-4 py-3 text-data" role="note" data-resume-placeholders>
-            <strong class="font-semibold">Preview with placeholder data.</strong> Fill in {missing.join(', ')} in
-            <code class="font-mono text-micro">src/data/profile.ts</code> before sharing this resume. Highlighted values are placeholders.
-          </p>
-        )
-      }
+<BaseLayout title="Resume" description="Resume of Eniyavan M.: Software Development, Cloud Computing and DevOps.">
+  <PageHeader
+    title="Resume"
+    lede="Computer Science undergraduate and DevOps & Software Development Intern. Download the PDF or read it below."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Resume', href: '/resume' }]}
+  />
+  <section class="container-page mt-10">
+    <p class="flex flex-wrap gap-4">
+      <a
+        href={pdf}
+        download="Eniyavan_M_Resume.pdf"
+        class="inline-flex items-center gap-2 rounded-sm border border-accent px-4 py-2.5 font-medium no-underline hover:bg-accent/10"
+        data-resume-download
+      >
+        <Download size={18} aria-hidden="true" />
+        Download resume (PDF)
+      </a>
+      <a href={pdf} target="_blank" rel="noopener" class="inline-flex items-center px-1 py-2.5">
+        Open in a new tab<span class="sr-only"> (PDF)</span>
+      </a>
+    </p>
+    <div class="mt-8 overflow-hidden rounded-sm border border-line">
+      <iframe src={pdf} title="Resume of Eniyavan M. (PDF)" class="block h-[80vh] min-h-[600px] w-full" loading="lazy"></iframe>
     </div>
-    <div class="mt-8 overflow-x-auto print:mt-0">
-      {
-        resumes.map((r, i) => (
-          <div data-resume-panel={r.variant} hidden={i !== 0} class="mx-auto w-fit border border-line shadow-panel print:border-0 print:shadow-none">
-            <ResumeDocument resume={r} />
-          </div>
-        ))
-      }
-    </div>
+    <p class="mt-3 text-data text-muted">If the preview does not appear (some phones cannot show PDFs inline), use the download button.</p>
   </section>
 </BaseLayout>
-
-<style is:global>
-  @media print {
-    body > a, [data-site-header], footer, body > div:first-of-type { display: none !important; }
-    main { padding: 0 !important; }
-  }
-</style>
