@@ -9,12 +9,12 @@ import { personJsonLd } from '@/utils/seo';
 const edu = profile.education;
 ---
 
-<BaseLayout title="About" description={`About ${profile.name}: an entry-level engineer focused on software development, cloud infrastructure and DevOps.`} type="profile" jsonLd={[personJsonLd(profile)]}>
+<BaseLayout title="About" description={`About ${profile.name}: an entry-level engineer focused on DevOps, cloud architecture and software development.`} type="profile" jsonLd={[personJsonLd(profile)]}>
   <PageHeader title="About" lede={profile.plainIntro} crumbs={[{ label: 'Home', href: '/' }, { label: 'About', href: '/about' }]} />
   <div class="container-page mt-14 grid gap-14 lg:grid-cols-12">
     <div class="prose-doc lg:col-span-7">
       <p>
-        I am {profile.name}, an aspiring software developer and cloud &amp; DevOps engineer. I like the point where
+        I am {profile.name}, an aspiring DevOps engineer and cloud architect, and a software developer. I like the point where
         code meets infrastructure: writing an application, then working out how it is deployed, secured, monitored and
         fixed when it breaks.
       </p>

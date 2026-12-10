@@ -1,6 +1,6 @@
 /** Shared vocabularies. Labels are written for non-technical readers. */
 
-export const PROJECT_CATEGORIES = ['software', 'cloud', 'devops', 'ai'] as const;
+export const PROJECT_CATEGORIES = ['devops', 'cloud', 'software', 'ai'] as const;
 export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
 
 export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory, string> = {

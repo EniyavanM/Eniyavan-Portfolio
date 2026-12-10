@@ -1,15 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = [
-  '/',
-  '/about',
-  '/contact',
-  '/projects',
-  '/projects/daymark',
-  '/projects/crowdguard-ai',
-  '/projects/aws-cloud-infrastructure',
-  '/resume',
-];
+const PAGES = ['/', '/about', '/contact', '/projects', '/projects/daymark', '/resume'];
 
 test('each indexable page has a unique title, description and canonical', async ({ page }) => {
   const titles = new Set<string>();

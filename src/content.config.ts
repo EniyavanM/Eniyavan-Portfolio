@@ -39,6 +39,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).min(1),
     repo: httpsUrl.nullable().default(null),
     demo: httpsUrl.nullable().default(null),
+    /** Public demo account for the live app; never a real user's login. */
+    demoLogin: z.object({ email: z.string(), password: z.string() }).optional(),
     started: dateString.optional(),
     updated: dateString,
     diagram: z.string().optional(),

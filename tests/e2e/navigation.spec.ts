@@ -34,13 +34,7 @@ test('mobile menu opens with Enter, closes with Escape and returns focus', async
 });
 
 test('page does not scroll horizontally', async ({ page }) => {
-  for (const path of [
-    '/',
-    '/projects',
-    '/projects/aws-cloud-infrastructure',
-    '/resume',
-    '/about',
-  ]) {
+  for (const path of ['/', '/projects', '/projects/daymark', '/resume', '/about']) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

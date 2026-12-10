@@ -19,7 +19,7 @@ export function personJsonLd(
     jobTitle: p.designation,
     description: p.intro,
     url: siteUrl,
-    knowsAbout: ['Software development', 'Cloud engineering', 'DevOps', 'Amazon Web Services'],
+    knowsAbout: ['DevOps', 'Cloud architecture', 'Amazon Web Services', 'Software development'],
     ...(sameAs.length ? { sameAs } : {}),
     ...(!isPlaceholder(p.email) ? { email: `mailto:${p.email}` } : {}),
     ...(!isPlaceholder(p.location)

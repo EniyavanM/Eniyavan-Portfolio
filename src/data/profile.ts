@@ -42,11 +42,11 @@ export const profile: Profile = {
   shortName: 'Eniyavan',
   initials: 'EM',
   handle: 'eniyavan.m',
-  roles: ['Software Developer', 'Cloud Engineer', 'DevOps Engineer'],
-  designation: 'Aspiring Software Developer · Cloud & DevOps Engineer',
+  roles: ['DevOps Engineer', 'Cloud Architect', 'Software Developer'],
+  designation: 'Aspiring DevOps Engineer & Cloud Architect · Software Developer',
   headline: 'Building software. Engineering infrastructure.',
   intro:
-    'I explore software development, cloud architecture and DevOps to build secure, reliable and maintainable digital solutions.',
+    'I focus on DevOps and cloud architecture, backed by software development, to build secure, reliable and maintainable digital solutions.',
   plainIntro:
     'An entry-level engineer who builds applications and the cloud systems that run them, and documents every lesson along the way.',
   location: 'Coimbatore, India',
@@ -63,6 +63,6 @@ export const profile: Profile = {
     period: '2023 – 2027',
     note: 'CGPA 7.85 / 10',
   },
-  availability: 'Open to entry-level Software, Cloud and DevOps roles',
+  availability: 'Open to entry-level DevOps, Cloud and Software Developer roles',
   showExperience: true,
 };

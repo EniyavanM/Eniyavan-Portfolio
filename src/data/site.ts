@@ -12,9 +12,9 @@ export const contentMode: ContentMode = showDrafts ? 'preview' : 'production';
 
 export const site = {
   title: 'Eniyavan M.',
-  titleSuffix: 'Eniyavan M. — Software, Cloud & DevOps',
+  titleSuffix: 'Eniyavan M. — DevOps, Cloud & Software',
   description:
-    'Portfolio of Eniyavan M., an aspiring Software Developer and Cloud & DevOps Engineer: engineering case studies, hands-on cloud labs, and resumes.',
+    'Portfolio of Eniyavan M., an aspiring DevOps Engineer and Cloud Architect, and Software Developer: engineering case studies, hands-on cloud labs, and resumes.',
   locale: 'en_IN',
   timezone: 'Asia/Kolkata',
 } as const;

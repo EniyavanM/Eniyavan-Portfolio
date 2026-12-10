@@ -6,7 +6,6 @@
   stage: practicing
   note: Building the three-tier lab and documenting each failure.
   evidence:
-    projects: [aws-cloud-infrastructure]
     troubleshooting: [private-subnet-no-internet]
 - id: iam
   topic: IAM and least-privilege policies

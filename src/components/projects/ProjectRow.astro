@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { ArrowUpRight } from '@lucide/astro';
+import Button from '@/components/ui/Button.astro';
 import StatusMark from '@/components/ui/StatusMark.astro';
 import { PROJECT_CATEGORY_LABELS } from '@/data/categories';
 
@@ -26,7 +27,26 @@ const href = `/projects/${project.id}`;
         {data.title}
       </a>
     </H>
-    <p class="mt-2 max-w-xl text-muted">{data.plainSummary}</p>
+    <p class="mt-2 max-w-xl text-muted">{data.summary}</p>
+    <div class="relative z-10 mt-5 flex flex-wrap gap-3">
+      {data.demo && (
+        <Button href={data.demo} variant="primary">
+          Live demo<span class="sr-only"> of {data.title} (opens in a new tab)</span>
+        </Button>
+      )}
+      {data.repo && (
+        <Button href={data.repo} variant="secondary">
+          GitHub<span class="sr-only"> repository of {data.title} (opens in a new tab)</span>
+        </Button>
+      )}
+      <Button href={href} variant="secondary">View details<span class="sr-only"> of {data.title}</span></Button>
+    </div>
+    {data.demoLogin && (
+      <p class="relative z-10 mt-3 text-data text-muted">
+        Demo login: <span class="font-mono text-fg">{data.demoLogin.email}</span> ·
+        <span class="font-mono text-fg">{data.demoLogin.password}</span>
+      </p>
+    )}
   </div>
   <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-data md:col-span-5 md:grid-cols-1 md:content-start">
     <div>
@@ -39,7 +59,7 @@ const href = `/projects/${project.id}`;
     </div>
     <div class="col-span-2 md:col-span-1">
       <dt class="sr-only">Technologies</dt>
-      <dd class="text-micro leading-relaxed text-muted">{data.stack.slice(0, 6).join(' · ')}</dd>
+      <dd class="text-micro leading-relaxed text-muted">{data.stack.join(' · ')}</dd>
     </div>
   </dl>
   <ArrowUpRight

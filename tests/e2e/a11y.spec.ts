@@ -1,14 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = [
-  '/',
-  '/projects',
-  '/projects/aws-cloud-infrastructure',
-  '/resume',
-  '/about',
-  '/contact',
-];
+const PAGES = ['/', '/projects', '/projects/daymark', '/resume', '/about', '/contact'];
 
 for (const theme of ['light', 'dark']) {
   for (const path of PAGES) {

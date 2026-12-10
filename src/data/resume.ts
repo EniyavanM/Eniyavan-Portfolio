@@ -11,7 +11,7 @@ import { experience } from './experience';
 import { profile } from './profile';
 import { type SkillDomain, skillDomains } from './skills';
 
-export const RESUME_VARIANTS = ['software', 'cloud-devops'] as const;
+export const RESUME_VARIANTS = ['cloud-devops', 'software'] as const;
 export type ResumeVariant = (typeof RESUME_VARIANTS)[number];
 
 interface ResumeProject {
@@ -97,13 +97,13 @@ const META: Record<ResumeVariant, { title: string; fileName: string; summary: st
     title: 'Software Developer',
     fileName: 'Eniyavan_M_Software_Developer_Resume.pdf',
     summary:
-      'Computer Science undergraduate and DevOps & Software Development Intern at Homeideas Technologies, building full-stack applications with React.js and Fastify and backend services on AWS. Works with DynamoDB, Redis and Typesense, with a strong foundation in DSA, OOP and DBMS. AWS Certified Cloud Practitioner.',
+      'Computer Science undergraduate and Software Developer Intern at Homeideas Technologies, developing end-to-end modules with React.js, Fastify, Amazon DynamoDB, Typesense and Redis alongside DevOps work. Strong foundation in DSA, OOP and DBMS. AWS Certified Cloud Practitioner.',
   },
   'cloud-devops': {
     title: 'Cloud & DevOps Engineer',
     fileName: 'Eniyavan_M_Cloud_DevOps_Resume.pdf',
     summary:
-      'Computer Science undergraduate and DevOps & Software Development Intern at Homeideas Technologies, working with microservice deployment on AWS (ECS, Lambda, EKS), CI/CD pipelines and event-driven messaging with SQS and SNS. Builds and documents hands-on AWS architectures with root-cause write-ups. AWS Certified Cloud Practitioner.',
+      'Computer Science undergraduate and Software Developer Intern at Homeideas Technologies, working primarily in DevOps: containerizing applications with Docker, configuring the Caddy web server and supporting production deployments, with exposure to CI/CD pipeline automation. Builds and documents hands-on AWS architectures with root-cause write-ups. AWS Certified Cloud Practitioner.',
   },
 };
 

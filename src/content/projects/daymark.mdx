@@ -1,123 +1,71 @@
 ---
 title: Daymark
-summary: A personal productivity PWA for daily tasks, food logging and calendar planning, built with React and TypeScript, with a secure multi-user backend designed but not yet built.
-plainSummary: A day-planner app that works offline on your phone and keeps tasks, meals and plans in one place.
-categories: [software]
-status: in-development
+summary: Full-stack productivity PWA built with React, TypeScript, Fastify and PostgreSQL in a pnpm monorepo, deployed across Cloudflare Pages, Render and Supabase.
+plainSummary: An installable app for planning your day and tracking tasks, food and habits, with charts that show progress over time.
+categories: [cloud, software]
+status: completed
 featured: true
-order: 2
-stack: [React, TypeScript, Vite, PWA, IndexedDB, Cloudflare Pages, Fastify (planned), PostgreSQL (planned)]
-repo: null
-demo: null
-started: 2026-08-15
-updated: 2026-12-05
+order: 1
+stack: [React, TypeScript, Vite, Node.js, Fastify, PostgreSQL, Drizzle ORM, JWT, Argon2id, PWA, Cloudflare Pages, Render, Supabase]
+repo: https://github.com/EniyavanM/daymark
+demo: https://daymark-91m.pages.dev/
+demoLogin:
+  email: demo@daymark.example # scan-ignore: public demo login provided by the owner
+  password: Daymark@Demo2026!
+updated: 2026-12-10
 diagram: daymark
 features:
-  - { name: Daily task list, status: implemented }
-  - { name: Food log, status: implemented }
-  - { name: Calendar view, status: in-progress }
-  - { name: Dashboard and simple analytics, status: in-progress }
-  - { name: Installable PWA with offline cache, status: implemented }
-  - { name: Static deployment on Cloudflare Pages, status: implemented }
-  - { name: User accounts and workspaces, status: planned }
-  - { name: JWT in HTTP-only cookies, status: planned }
-  - { name: Argon2id password hashing, status: planned }
+  - { name: Frontend deployed on Cloudflare Pages, status: implemented }
+  - { name: PWA build with Workbox service worker and precaching, status: implemented }
+  - { name: pnpm monorepo with shared TypeScript contracts, status: implemented }
+  - { name: Pages Functions API proxy to Fastify on Render, status: implemented }
+  - { name: JWT auth in HttpOnly cookies with Argon2id hashing, status: implemented }
+  - { name: Least-privilege PostgreSQL runtime role, status: implemented }
+  - { name: CI/CD with GitHub Actions, status: planned }
 reviewed: false
 ---
 
 import Diagram from '@/components/diagrams/Diagram.astro';
 
-## Project overview
+## Overview
 
-Daymark is a personal productivity app that combines a daily task list, a food log and a calendar. It is a Progressive Web App, so it can be installed on a phone and keeps working offline. Today it stores data in the browser; a backend with user accounts is designed and documented here, but not built yet.
+Daymark is a calendar-driven productivity app for daily tasks, food and habit tracking, with progress charts and an installable PWA. It is built as a full-stack, multi-cloud deployment exercise, not just a CRUD app.
 
-## Problem statement
+## Try it
 
-Tasks, meals and plans usually live in three different apps. Switching between them makes it harder to see one day as a whole. Daymark puts them on one timeline per day, and is fast enough to open many times a day without friction.
+[Open Daymark](https://daymark-91m.pages.dev/) and sign in with the shared demo account:
 
-## Requirements
+- **Email:** `demo@daymark.example` {/* scan-ignore: public demo login provided by the owner */}
+- **Password:** `Daymark@Demo2026!`
 
-- Open instantly and work offline.
-- Add a task or a meal in a couple of taps.
-- See today, this week and a simple history.
-- Keep each user's data private to them once accounts exist.
-- Cost nothing to host at personal scale.
+The demo account is public, so please don't store anything personal in it.
 
-## Proposed solution
-
-A client-first React app served as static files. All data lives in IndexedDB on the device, which makes it fast and private by default. Accounts and sync come later through a small API, designed so the client does not need rewriting.
-
-## System architecture
+## Architecture
 
 <Diagram id="daymark" />
 
-Everything inside "Backend · design stage" is planned. The browser side is what exists today.
+The React PWA is served from Cloudflare Pages. API calls go to a same-origin Pages Functions proxy, which forwards them to a Fastify API on Render backed by Supabase PostgreSQL through Drizzle ORM.
 
-## Technology stack
+## Engineering highlights
 
-- **React + TypeScript** for the interface, with **Vite** for builds.
-- **Service worker** for offline caching and installability.
-- **IndexedDB** for on-device storage.
-- **Cloudflare Pages** for static hosting.
-- Planned: **Fastify** on Node.js, **PostgreSQL**, **Argon2id**, JWTs in HTTP-only cookies.
+- **Monorepo:** pnpm workspaces with shared TypeScript contracts between frontend and backend.
+- **Security design:** Argon2id password hashing, JWT in HttpOnly cookies, server-side authorization per user.
+- **Least privilege:** a restricted runtime database role, separate from migration access.
+- **Cloud deployment:** independently deployable frontend, proxy, API and database across three providers.
+- **PWA:** Workbox service worker precaches app assets; authenticated API responses are not cached.
 
-## Implementation workflow
+## Troubleshooting
 
-1. Model the data: a day contains tasks, food entries and calendar items.
-2. Build the task list and food log against a small storage layer.
-3. Add the service worker and web manifest; test offline mode in browser dev tools.
-4. Deploy to Cloudflare Pages from GitHub.
-5. Next: calendar view and dashboard, then the authentication API.
+- **Monorepo builds on Cloudflare:** debugged Wrangler workspace-root detection and build order for dependent packages.
+- **Workers vs Pages:** found a Workers entry-point config clashing with Pages Functions routing.
+- **API proxy:** investigated `PROXY_UNAVAILABLE` errors between the proxy and the Render backend.
 
-## Technical decisions
+## Build results
 
-- **Local-first storage.** No server means nothing to secure or pay for yet, and the app is instant.
-- **A storage interface in front of IndexedDB,** so the same UI can later talk to an API for sync.
-- **Static hosting** on Cloudflare Pages: free at this scale, with HTTPS and global caching.
+From the Cloudflare build log of 1 December 2026: 5 workspace projects, 3,119 Vite modules, 13 precached PWA entries (924 KiB). The main bundle is 147 kB gzipped; bundle size is a known optimization target.
 
-## Security considerations
+## Status and next steps
 
-The planned backend design:
+Daymark is complete and live, end to end: sign in with the demo account above to try it.
 
-- **Passwords hashed with Argon2id**, a memory-hard algorithm recommended for password storage.
-- **Session tokens in HTTP-only, Secure, SameSite cookies**, so page scripts cannot read them, which limits the damage of an XSS bug.
-- **Short-lived access tokens** with rotation, and server-side checks that every query is scoped to the signed-in user's workspace.
-- Content Security Policy and input validation on every API route.
-
-## Performance considerations
-
-- Static assets are cached by the service worker, so repeat visits load from the device.
-- Lists stay small (one day at a time), so rendering is cheap without virtualisation.
-- Code splitting keeps the first load small; heavier views load when opened.
-
-## Challenges and troubleshooting
-
-Known difficulties for this kind of app:
-
-- **Service worker updates.** A cached old version can keep running after a deploy; the app needs a clear "update available" flow.
-- **Dates and time zones.** "Today" must follow the user's local day, not UTC.
-- **Offline-to-online sync** will need conflict rules once accounts exist.
-
-> Draft note: replace this section with the real issues you hit and how you fixed them.
-
-## Engineering trade-offs
-
-| Choice | Benefit | Cost |
-| --- | --- | --- |
-| Local-first, no backend yet | Fast, private, free | No sync between devices |
-| PWA instead of native app | One codebase, instant deploys | Fewer device integrations |
-| HTTP-only cookies over localStorage tokens | Tokens unreadable by scripts | Needs CSRF protection |
-
-## Current implementation status
-
-Tasks, food log, offline support and static deployment are implemented. Calendar and dashboard are in progress. User accounts, the API, password hashing and secure sessions are **planned, not built**.
-
-## Future improvements
-
-- Build the authentication API and per-user workspaces.
-- Sync with conflict handling.
-- Export data as JSON or CSV.
-
-## Repository and demonstration
-
-Repository and demo links will be added once the code is published.
+Next: add API and integration tests, a GitHub Actions CI/CD pipeline, and health checks and monitoring.
