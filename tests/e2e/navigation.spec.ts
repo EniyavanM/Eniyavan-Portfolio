@@ -23,6 +23,7 @@ test('mobile menu opens with Enter, closes with Escape and returns focus', async
 }, info) => {
   test.skip(info.project.name === 'desktop', 'menu toggle is hidden on desktop');
   await page.goto('/');
+  await expect(page.locator('#portfolio-intro')).toBeHidden({ timeout: 7500 });
   const toggle = page.locator('[aria-controls="mobile-nav"]');
   await toggle.focus();
   await page.keyboard.press('Enter');

@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import {
+  ArrowRight,
+  CloudUpload,
+  FlaskConical,
+  GitBranch,
+  Globe,
+  ListChecks,
+  Package,
+} from '@lucide/astro';
+import clock from '@/assets/clock.png';
+import { stages } from '@/data/pipeline';
+import { profile } from '@/data/profile';
+
+// The left loop is continuous integration, the right loop is delivery.
+const nodes = [
+  { x: 104, y: 40, labelX: 104, labelY: 8, at: 13.5, icon: GitBranch },
+  { x: 40, y: 100, labelX: 107, labelY: 105, at: 25, icon: ListChecks },
+  { x: 104, y: 160, labelX: 104, labelY: 201, at: 36.5, icon: FlaskConical },
+  { x: 296, y: 40, labelX: 296, labelY: 8, at: 63.5, icon: Package },
+  { x: 360, y: 100, labelX: 294, labelY: 105, at: 75, icon: CloudUpload },
+  { x: 296, y: 160, labelX: 296, labelY: 201, at: 86.5, icon: Globe },
+];
+const loop =
+  'M200 100 C167 66 143 40 104 40 C19 40 19 160 104 160 C182 160 218 40 296 40 C381 40 381 160 296 160 C257 160 233 134 200 100';
+---
+
+<dialog id="portfolio-intro" aria-label="Loading portfolio">
+  <div class="stage">
+    <Image src={clock} alt="" width={1600} quality={86} loading="eager" fetchpriority="high" />
+    <canvas aria-hidden="true" class="embers"></canvas>
+    <div class="dial">
+      <svg class="rim" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="98" stroke="#235536" stroke-width=".5" />
+        <circle data-arc cx="100" cy="100" r="98" pathLength="100" stroke="#9effb5"
+          stroke-linecap="round" stroke-width="1.25" stroke-dasharray="100" stroke-dashoffset="100" />
+      </svg>
+      <span class="identity">{profile.name}</span>
+      <svg class="delivery" viewBox="0 0 400 200" role="img" aria-label={`How this portfolio ships: ${stages.map(s => s.name).join(', ')}.`}>
+        <path d={loop} stroke="#88754a" stroke-width="8" />
+        <path d={loop} stroke="#082518" stroke-width="6" />
+        <path d={loop} stroke="#69967e" stroke-width="1" stroke-dasharray="2 5" />
+        <path data-route d={loop} pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"
+          stroke="#78ff9c" stroke-width="3" stroke-linecap="round" />
+        <g data-packet transform="translate(200 100)">
+          <circle r="11" fill="#54ff84" opacity=".3" />
+          <circle r="5" fill="#effff1" />
+        </g>
+        {nodes.map(({x,y,labelX,labelY,at,icon: Icon}, i) => (
+          <g data-node={at}>
+            <text x={labelX} y={labelY} text-anchor="middle">{stages[i].name}</text>
+            <g class="symbol" transform={`translate(${x} ${y})`}>
+              <circle r="21" />
+              <g transform="translate(-11 -11)">
+                <Icon size={22} stroke-width={1.8} aria-hidden="true" />
+              </g>
+            </g>
+          </g>
+        ))}
+        <g class="ready">
+          <circle cx="200" cy="100" r="19" fill="#9bffb1" />
+          <path d="M191 100l6 6 12-13" stroke="#053e21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </svg>
+      <div class="readout" role="progressbar" aria-label="Portfolio loading progress" aria-valuenow="0">
+        <span data-value>0</span><span class="unit">%</span>
+      </div>
+      <span class="caption" role="status">Loading portfolio</span>
+    </div>
+  </div>
+  <button type="button">Skip intro <ArrowRight size={16} aria-hidden="true" /></button>
+</dialog>
+
+<script is:inline src="/portfolio-intro.js"></script>
+
+<style>
+  :global(html:has(#portfolio-intro[open])) { overflow: hidden; }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #063c21, #02160b 51%, #000502 90%);
+    color: #f4fff7;
+  }
+  dialog::backdrop { background: transparent; }
+  .stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(176vw, 145dvh);
+    transform: translate(-49.46%, -47.7%);
+    container-type: inline-size;
+  }
+  .stage img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: saturate(1.25) brightness(1.08);
+    mask-image:
+      radial-gradient(ellipse 58% 51% at 49.46% 47.7%, black 82%, transparent 100%),
+      linear-gradient(to bottom, transparent, black 2%, black 94%, transparent),
+      linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+    mask-composite: intersect;
+  }
+  .embers {
+    position: absolute;
+    left: 49.46%;
+    top: 47.7%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    width: 100vw;
+    height: 100dvh;
+    mix-blend-mode: screen;
+  }
+  .dial {
+    position: absolute;
+    left: 49.46%;
+    top: 47.7%;
+    transform: translate(-50%, -50%);
+    width: 39.5%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(closest-side, #03180ee6 20%, #00160988 72%, #0df96424 96%, transparent);
+    line-height: 1;
+  }
+  .rim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    fill: none;
+    transform: rotate(-90deg);
+  }
+  .delivery {
+    position: absolute;
+    width: 89%;
+    top: 21%;
+    fill: none;
+    overflow: visible;
+  }
+  [data-node] { color: #d0ceaf; transition: color 180ms ease-out; }
+  [data-node] text { font-size: 16px; font-weight: 500; fill: currentColor; }
+  @container (max-width: 900px) {
+    [data-node] text { font-size: 19px; }
+  }
+  .symbol circle { fill: #071a12; stroke: #ae9760; stroke-width: 1.5; }
+  [data-node].lit { color: #9dffbb; }
+  .lit .symbol circle { fill: #104524; stroke: currentColor; }
+  [data-route], [data-packet], .lit .symbol, .ready {
+    filter: drop-shadow(0 0 4px #24ff6c99);
+  }
+  .ready { opacity: 0; transform-origin: center; }
+  .complete .ready { opacity: 1; }
+  .complete [data-packet] { visibility: hidden; }
+  [data-arc] { filter: drop-shadow(0 0 1px #8effae) drop-shadow(0 0 4px #00ff5e); }
+  .identity, .caption {
+    position: absolute;
+    font-size: clamp(.68rem, 1.15cqw, 1rem);
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    padding-left: .22em;
+    font-weight: 500;
+  }
+  .identity { top: 11%; color: #ebd398; }
+  .caption { bottom: 10%; color: #93ffac; font-size: clamp(.58rem, 1cqw, .875rem); }
+  .readout {
+    position: absolute;
+    bottom: 15%;
+    display: flex;
+    align-items: baseline;
+    gap: .07em;
+    font-size: 5.65cqw;
+    letter-spacing: -.04em;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit { font-size: .38em; color: #a5ffbe; }
+  .readout, .caption { text-shadow: 0 0 1.4rem #44ff8566; }
+  button {
+    position: absolute;
+    right: clamp(1rem, 4vw, 4rem);
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding-inline: .85rem;
+    border: 1px solid #7799827a;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    font-size: .9rem;
+    color: #dbefdd;
+    cursor: pointer;
+  }
+  button:hover { color: #93ffac; }
+  button:focus-visible { outline: 1px solid #93ffac; outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lit .symbol circle, .complete .ready { animation: engage 350ms var(--ease-out-expo) both; }
+    @keyframes engage {
+      from { transform: scale(.78); }
+      55% { transform: scale(1.09); }
+      to { transform: scale(1); }
+    }
+    .dial > span, .readout { animation: settle 650ms var(--ease-out-expo) both; }
+    dialog.complete { animation: unveil 560ms ease-in-out 390ms both; }
+    .complete .caption { animation: settle 360ms var(--ease-out-expo) both; }
+    @keyframes settle {
+      from { opacity: .55; transform: translateY(5px); filter: blur(2px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes unveil { to { opacity: 0; } }
+  }
+</style>

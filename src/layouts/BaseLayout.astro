@@ -9,22 +9,25 @@ import '@/styles/global.css';
 type Props = SeoProps & {
   /** Hide site chrome (used by print-only resume and OG renders). */
   bare?: boolean;
+  /** The homepage has a fixed white and gold palette. */
+  home?: boolean;
 };
 
-const { bare = false, ...seo } = Astro.props;
+const { bare = false, home = false, ...seo } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-home={home || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content={home ? "only light" : "light dark"} />
+    <meta name="theme-color" content={home ? "#ffffff" : "#f9f9f7"} media={home ? undefined : "(prefers-color-scheme: light)"} />
+    {!home && <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />}
     <!-- Sets the theme before first paint to avoid a flash. -->
     <script is:inline>
       (() => {
+        if (document.documentElement.hasAttribute('data-home')) return;
         let t = null;
         try {
           t = localStorage.getItem('theme');
@@ -55,7 +58,7 @@ const { bare = false, ...seo } = Astro.props;
             Skip to content
           </a>
           <StatusBar />
-          <SiteHeader />
+          <SiteHeader showThemeToggle={!home} />
           <main id="main" tabindex="-1" class="flex-1 outline-none">
             <slot />
           </main>

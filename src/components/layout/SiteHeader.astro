@@ -5,6 +5,10 @@ import { profile } from '@/data/profile';
 import { getNavVisibility } from '@/utils/content';
 import { stripBase } from '@/utils/url';
 
+interface Props {
+  showThemeToggle?: boolean;
+}
+const { showThemeToggle = true } = Astro.props;
 const items = getNavItems(await getNavVisibility());
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const isCurrent = (href: string) =>
@@ -65,16 +69,18 @@ const resume = items.find((item) => item.href === '/resume');
 
     {resume && <a href={resume.href} aria-current={isCurrent(resume.href) ? 'page' : undefined} class="inline-flex h-10 items-center justify-center rounded-xs bg-accent-fill px-2.5 text-data font-medium text-on-accent no-underline hover:bg-accent-strong sm:px-4 lg:hidden">Resume</a>}
 
-    <button
-      type="button"
-      class="grid size-10 shrink-0 place-items-center rounded-xs border border-line text-muted transition-colors hover:border-line-strong hover:text-fg"
-      data-theme-toggle
-      aria-label="Use dark theme"
-      aria-pressed="false"
-    >
-      <Sun size={16} class="hidden dark:block" aria-hidden="true" />
-      <Moon size={16} class="block dark:hidden" aria-hidden="true" />
-    </button>
+    {showThemeToggle && (
+      <button
+        type="button"
+        class="grid size-10 shrink-0 place-items-center rounded-xs border border-line text-muted transition-colors hover:border-line-strong hover:text-fg"
+        data-theme-toggle
+        aria-label="Use dark theme"
+        aria-pressed="false"
+      >
+        <Sun size={16} class="hidden dark:block" aria-hidden="true" />
+        <Moon size={16} class="block dark:hidden" aria-hidden="true" />
+      </button>
+    )}
 
     <button
       type="button"
