@@ -43,7 +43,7 @@ test('no console errors or CSP violations on lab and writing pages', async ({ pa
     '/aws-labs/task-06-async-order-processing',
     '/lab/journal',
     '/lab/troubleshooting/alb-targets-unhealthy',
-    '/writing/docker-networking-explained',
+    '/writing',
   ]) {
     await page.goto(path, { waitUntil: 'networkidle' });
   }
