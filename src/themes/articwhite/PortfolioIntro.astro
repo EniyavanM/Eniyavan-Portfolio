@@ -9,9 +9,10 @@ import {
   ListChecks,
   Package,
 } from '@lucide/astro';
-import clock from '@/assets/clock.png';
 import { stages } from '@/data/pipeline';
 import { profile } from '@/data/profile';
+import clock from './clock.png';
+import introUrl from './portfolio-intro.js?url';
 
 // The left loop is continuous integration, the right loop is delivery.
 const nodes = [
@@ -72,7 +73,7 @@ const loop =
   <button type="button">Skip intro <ArrowRight size={16} aria-hidden="true" /></button>
 </dialog>
 
-<script is:inline src="/portfolio-intro.js"></script>
+<script is:inline src={introUrl}></script>
 
 <style>
   :global(html:has(#portfolio-intro[open])) { overflow: hidden; }

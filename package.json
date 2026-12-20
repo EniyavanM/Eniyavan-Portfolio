@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "theme": "node scripts/theme.mjs",
     "build": "node scripts/content-scan.mjs && astro build && node scripts/apply-base.mjs",
     "build:preview": "node scripts/build-preview.mjs",
     "preview": "astro preview",

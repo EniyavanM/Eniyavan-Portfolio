@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { resolveTheme } from '../../theme.config';
+
+test.skip(resolveTheme(process.env.PORTFOLIO_THEME) !== 'articwhite', 'Arctic White intro only');
 
 test('intro counts to 100 and releases the homepage', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });

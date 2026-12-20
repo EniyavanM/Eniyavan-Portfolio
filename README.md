@@ -20,6 +20,29 @@ pnpm test           # unit (Vitest) + end-to-end (Playwright)
 
 Requires Node 24 and pnpm (version pinned in `package.json`).
 
+## Homepage designs
+
+`theme.config.ts` lists the available designs. Its `activeTheme` is the default for
+`pnpm dev`, `pnpm build` and GitHub Pages. Visitors see one design at the same URL.
+The Control Plane light/dark preference is independent of the homepage design.
+
+```bash
+pnpm theme list         # Show registered designs and the default
+pnpm theme theme-1      # Preview Control Plane locally
+pnpm theme articwhite   # Preview the emerald intro and white-and-gold 3D homepage
+```
+
+Previews run Astro's development server and leave the default unchanged. Each design
+owns a `src/themes/<name>/Home.astro` layout and its assets. The slot receives shared
+homepage sections from `src/pages/index.astro`. Projects, labs, experience, résumés
+and inner pages use the same content for both designs. Keep design-specific files
+out of `public/`, which Astro copies into every build.
+
+To publish a switch, change `activeTheme` to a registered name, run `pnpm check`
+and `pnpm test`, then ship the reviewed change to `main`. The Pages workflow builds
+only the selected layout. To switch back, restore the previous name and repeat.
+`PORTFOLIO_THEME` overrides the selection for a single preview or CI process.
+
 ## Daily publishing
 
 ```bash

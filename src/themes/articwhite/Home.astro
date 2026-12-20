@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BriefcaseBusiness,
+  Cloud,
+  FileText,
+  MapPin,
+} from '@lucide/astro';
+import PipelineRail from '@/components/sections/PipelineRail.astro';
+import BrandIcon from '@/components/ui/BrandIcon.astro';
+import Button from '@/components/ui/Button.astro';
+import { profile } from '@/data/profile';
+import { site } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import OrbitalStack from './OrbitalStack.astro';
+import PortfolioIntro from './PortfolioIntro.astro';
+import introUrl from './portfolio-intro.js?url';
+import summit from './summit.png';
+import './summit.css';
+import { formatDate } from '@/utils/dates';
+import { isPlaceholder } from '@/utils/placeholders';
+import { personJsonLd, websiteJsonLd } from '@/utils/seo';
+import HomeContact from '../HomeContact.astro';
+import type { HomeProps as Props } from '../highlights';
+
+const { currentRole, certification, verifiedLabs, links } = Astro.props;
+---
+
+<BaseLayout fixedLight title={site.title} description={site.description} jsonLd={[personJsonLd(profile), websiteJsonLd()]}>
+  <link slot="head" rel="preload" href={introUrl} as="script" />
+  <PortfolioIntro />
+  <!-- Keep the gold highlights and neutralize cool reflections in decorative artwork. -->
+  <svg width="0" height="0" aria-hidden="true" class="absolute">
+    <defs>
+      <filter id="neutral-marble" color-interpolation-filters="sRGB">
+        <feColorMatrix values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 1 0" result="neutral" />
+        <feBlend in="SourceGraphic" in2="neutral" mode="darken" />
+      </filter>
+    </defs>
+  </svg>
+  <section class="summit relative overflow-hidden border-b border-accent-line" aria-labelledby="hero-title">
+    <Image src={summit} class="landscape" alt="" widths={[1024, 1600, 2022]} sizes="(min-width: 1024px) 100vw, 1024px" quality={88} loading="eager" fetchpriority="high" />
+    <div class="container-page relative grid items-center lg:grid-cols-2">
+      <div class="rise relative z-10 pt-9 lg:py-16">
+        <h1 id="hero-title" class="text-display font-semibold">{profile.name.replace(/\.$/, '')}{profile.name.endsWith('.') && <span class="text-accent">.</span>}</h1>
+        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-data text-muted">
+          {!isPlaceholder(profile.location) && <span class="inline-flex items-center gap-1.5"><MapPin size={15} aria-hidden="true" />{profile.location}</span>}
+          <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>Open to entry-level roles</span>
+        </p>
+        <p class="mt-6 max-w-2xl text-h2 font-medium leading-tight">Building software.<br /><span class="text-accent-strong">Engineering infrastructure.</span></p>
+        <p class="mt-4 max-w-[32rem] text-[1.0625rem] leading-relaxed text-muted">{profile.intro}</p>
+        <div class="mt-7 flex flex-wrap items-center gap-2 sm:gap-3">
+          <Button href="/resume" size="lg" class="max-sm:px-2.5"><FileText size={17} aria-hidden="true" /><span><span class="hidden sm:inline">View </span>Resume</span></Button>
+          <Button href="/projects" variant="secondary" size="lg" class="bg-bg/70 max-sm:px-2.5"><span><span class="hidden sm:inline">Explore </span>Projects</span><ArrowRight size={17} aria-hidden="true" /></Button>
+          <div class="flex items-center">
+            {links.map((l) => (
+              <a href={l.href as string} rel="me noopener noreferrer" target="_blank" class="grid size-9 place-items-center sm:size-11 rounded-xs text-muted hover:bg-surface hover:text-fg">
+                <BrandIcon name={l.name} size={19} /><span class="sr-only">{l.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      <OrbitalStack />
+    </div>
+  </section>
+  <aside class="border-b border-line bg-surface/60" aria-label="Professional highlights">
+    <div class="highlights container-page grid divide-y divide-line md:grid-cols-[1.15fr_1fr_0.95fr] md:divide-x md:divide-y-0">
+      <h2 class="sr-only">Professional highlights</h2>
+        {currentRole && (
+          <a href="/experience" class="group">
+            <div class="min-w-0">
+              <p class="mb-1 inline-flex items-center gap-2 text-data text-accent-strong"><BriefcaseBusiness size={15} aria-hidden="true" />{currentRole.kind === 'internship' ? 'Current internship' : 'Professional experience'}</p>
+              <p class="text-h3 font-semibold group-hover:text-accent-strong">{currentRole.title}</p>
+              <p class="mt-1 text-data text-muted">{currentRole.org.split(',')[0]} · <span class="whitespace-nowrap">{currentRole.period}</span></p>
+            </div>
+            <ArrowUpRight size={18} class="mt-1 shrink-0 text-subtle group-hover:text-accent-strong" aria-hidden="true" />
+          </a>
+        )}
+        {certification && (
+          <a href="/achievements" class="group">
+            <div>
+              <p class="mb-1 inline-flex items-center gap-2 text-data text-accent-strong"><Award size={16} aria-hidden="true" />Certification</p>
+              <p class="text-h3 font-semibold group-hover:text-accent-strong">{certification.data.title}</p>
+              <p class="mt-1 text-data text-muted">{certification.data.issuer} · {formatDate(certification.data.date)}</p>
+            </div>
+            <ArrowUpRight size={18} class="mt-1 shrink-0 text-subtle group-hover:text-accent-strong" aria-hidden="true" />
+          </a>
+        )}
+        {verifiedLabs.length > 0 && (
+          <a href="/aws-labs" class="group">
+            <div>
+              <p class="mb-1 inline-flex items-center gap-2 text-data text-accent-strong"><Cloud size={16} aria-hidden="true" />Hands-on cloud engineering</p>
+              <p class="text-h3 font-semibold group-hover:text-accent-strong">{verifiedLabs.length} verified AWS {verifiedLabs.length === 1 ? 'lab' : 'labs'}</p>
+              <p class="mt-1 text-data text-muted">Architecture, implementation and troubleshooting</p>
+            </div>
+            <ArrowUpRight size={18} class="shrink-0 text-subtle group-hover:text-accent-strong" aria-hidden="true" />
+          </a>
+        )}
+    </div>
+  </aside>
+
+  <slot />
+
+  <section class="container-page mt-16 md:mt-24" aria-labelledby="close-title">
+    <div class="relative overflow-hidden rounded-sm border border-line bg-bg px-6 py-12 md:px-10 md:py-16">
+      <Image src={summit} alt="" width={1600} quality={88} class="closing-peaks absolute inset-0 size-full object-cover object-bottom" />
+      <HomeContact />
+    </div>
+  </section>
+  <div class="mt-16 md:mt-24"><PipelineRail /></div>
+</BaseLayout>
+
+<style>
+  .rise { animation: rise 700ms var(--ease-out-expo) both; }
+  .landscape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right bottom;
+    mask-image: linear-gradient(to right, #0002, #0005 30%, black 62%);
+  }
+  .closing-peaks { mask-image: linear-gradient(to bottom, transparent, #0002 55%, #000a); }
+  .landscape, .closing-peaks { filter: url(#neutral-marble); }
+  .highlights a {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-block: 1.3rem;
+    text-decoration: none;
+  }
+  .highlights a > :global(svg) { transition: transform 250ms var(--ease-out-expo); }
+  .highlights a:hover > :global(svg) { transform: translate(2px, -2px); }
+  .highlights .text-h3 { font-size: 1rem; }
+  @media (min-width: 48rem) {
+    .highlights { padding-block: 1.65rem; }
+    .highlights a { padding-block: 0; }
+    .highlights a:not(:first-of-type) { padding-left: clamp(1rem, 1.8vw, 2rem); }
+    .highlights a:not(:last-child) { padding-right: clamp(1rem, 1.8vw, 2rem); }
+  }
+  @media (max-width: 63.999rem) {
+    .landscape { height: min(100vw, 31rem); top: auto; mask-image: linear-gradient(transparent, black 40%); }
+    .rise { max-width: 36rem; margin-inline: auto; }
+  }
+  @media (min-width: 64rem) {
+    #hero-title { font-size: clamp(4.8rem, 7vw, 6rem); }
+  }
+</style>

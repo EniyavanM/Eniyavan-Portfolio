@@ -1,10 +1,13 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
+import { resolveTheme } from './theme.config.ts';
 
+const theme = resolveTheme(process.env.PORTFOLIO_THEME);
 const showDrafts = process.env.SHOW_DRAFTS === 'true';
 const site = process.env.SITE_URL ?? 'https://example.com';
 
@@ -88,6 +91,10 @@ export default defineConfig({
     csp: true,
   },
   vite: {
+    // Resolve one layout before bundling so inactive artwork and scripts stay out of dist.
+    resolve: {
+      alias: { '@theme': fileURLToPath(new URL(`./src/themes/${theme}`, import.meta.url)) },
+    },
     plugins: [tailwindcss()],
     define: {
       'import.meta.env.SHOW_DRAFTS': JSON.stringify(showDrafts ? 'true' : 'false'),

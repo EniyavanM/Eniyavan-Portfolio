@@ -6,7 +6,7 @@ import { join, sep } from 'node:path';
 import { frontmatterDraft } from './lib/entries.mjs';
 import { scanText } from './lib/scan-rules.mjs';
 
-const ROOTS = ['src/content', 'src/data', 'src/pages', 'src/components'];
+const ROOTS = ['src/content', 'src/data', 'src/pages', 'src/components', 'src/themes'];
 const profileSrc = readFileSync('src/data/profile.ts', 'utf8');
 const publicEmail = /email:\s*'([^']+)'/.exec(profileSrc)?.[1];
 
