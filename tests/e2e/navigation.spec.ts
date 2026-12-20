@@ -38,6 +38,8 @@ test('page does not scroll horizontally', async ({ page }) => {
     '/',
     '/projects',
     '/projects/daymark',
+    '/projects/pottalam',
+    '/projects/insightstack',
     '/resume',
     '/about',
     '/aws-labs',

@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/about', '/contact', '/projects', '/projects/daymark', '/resume'];
+const PAGES = [
+  '/',
+  '/about',
+  '/contact',
+  '/projects',
+  '/projects/daymark',
+  '/projects/pottalam',
+  '/projects/insightstack',
+  '/resume',
+];
 
 test('each indexable page has a unique title, description and canonical', async ({ page }) => {
   const titles = new Set<string>();
@@ -35,6 +44,8 @@ test('sitemap excludes drafts, tooling and hidden sections', async ({ request })
     ).toEqual([]);
   }
   expect(paths).toContain('/projects/daymark/');
+  expect(paths).toContain('/projects/pottalam/');
+  expect(paths).toContain('/projects/insightstack/');
 });
 
 test('production robots.txt allows crawling and names the sitemap', async ({ request }) => {
