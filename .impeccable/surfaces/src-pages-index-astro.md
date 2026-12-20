@@ -33,4 +33,4 @@ The original Daymark screenshots reveal the working product beside its engineeri
 
 ## Unresolved
 
-Daymark's detailed case study remains pending owner review. Product screenshots are taken from the original Daymark repository; the resume preview is rendered from the owner's supplied PDF.
+Product screenshots are taken from the original Daymark repository, and the resume preview is rendered from the owner's supplied PDF.
