@@ -34,11 +34,36 @@ test('mobile menu opens with Enter, closes with Escape and returns focus', async
 });
 
 test('page does not scroll horizontally', async ({ page }) => {
-  for (const path of ['/', '/projects', '/projects/daymark', '/resume', '/about']) {
+  for (const path of [
+    '/',
+    '/projects',
+    '/projects/daymark',
+    '/resume',
+    '/about',
+    '/aws-labs',
+    '/aws-labs/task-06-async-order-processing',
+    '/achievements',
+    '/experience',
+    '/contact',
+  ]) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test('long case studies make their contents accessible on narrow screens', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === 'desktop');
+  await page.goto('/aws-labs/task-06-async-order-processing');
+  const contents = page.locator('details', {
+    has: page.locator('summary', { hasText: 'On this page' }),
+  });
+  await expect(contents).toBeVisible();
+  await contents.locator('summary').click();
+  await contents.getByRole('link', { name: 'Architecture', exact: true }).click();
+  await expect(page).toHaveURL(/#architecture$/);
 });

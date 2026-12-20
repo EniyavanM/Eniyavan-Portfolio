@@ -27,13 +27,13 @@ const crumbs = [
 >
   <PageHeader
     title="Projects"
-    lede="Every project is written up as a case study: the problem, the design, the decisions and trade-offs, and what is actually built versus planned."
+    lede="Applications and cloud systems, with product demos, architecture and the decisions behind each build."
     crumbs={crumbs}
   />
-  <section class="container-page mt-10">
+  <section class="container-page mt-7 md:mt-10">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line-strong pb-5">
       <ProjectFilter client:load options={options} total={projects.length} listSelector="#project-list" />
-      <p class="text-data text-muted" data-filter-status aria-live="polite">Showing all {projects.length} projects</p>
+      <p class="text-data text-muted" data-filter-status aria-live="polite">Showing {projects.length} {projects.length === 1 ? 'project' : 'projects'}</p>
     </div>
     <div id="project-list">
       {projects.map((p) => <ProjectRow project={p} headingLevel="h2" />)}

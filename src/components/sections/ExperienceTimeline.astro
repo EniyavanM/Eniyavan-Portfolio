@@ -1,0 +1,34 @@
+---
+import { experience } from '@/data/experience';
+import { isPlaceholder } from '@/utils/placeholders';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const entries = experience.filter((e) => !isPlaceholder(e.title) && !isPlaceholder(e.org));
+const kinds = {
+  work: 'Work',
+  internship: 'Internship',
+  education: 'Education',
+  learning: 'Practical learning',
+} as const;
+const H = compact ? 'h3' : 'h2';
+---
+
+{entries.length === 0 && <p class="py-8 text-muted">Nothing listed yet.</p>}
+<ol class="border-l border-line-strong">
+  {entries.map((entry) => (
+    <li class="relative pb-8 pl-5 last:pb-0 md:pl-7">
+      <span class="absolute top-2 -left-[5px] size-[9px] rounded-full border border-accent bg-bg" aria-hidden="true"></span>
+      <p class="flex flex-wrap items-center gap-x-2 text-data text-muted"><span class="font-mono">{entry.period}</span><span aria-hidden="true">·</span>{kinds[entry.kind]}</p>
+      <H class="mt-1.5 text-h3 font-semibold">{entry.title}</H>
+      <p class="mt-1 text-muted">{entry.org}</p>
+      {compact ? (
+        <p class="mt-2 max-w-2xl text-data text-muted">{entry.points.filter((p) => !isPlaceholder(p)).slice(entry.kind === 'internship' ? 1 : 0, entry.kind === 'internship' ? 2 : 1).join(' ')}</p>
+      ) : (
+        <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-muted">{entry.points.filter((p) => !isPlaceholder(p)).map((p) => <li>{p}</li>)}</ul>
+      )}
+    </li>
+  ))}
+</ol>

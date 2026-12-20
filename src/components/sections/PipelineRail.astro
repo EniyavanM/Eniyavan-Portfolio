@@ -1,7 +1,6 @@
 ---
 /**
- * The real path this site takes from a commit to the edge. Every stage is true by
- * construction: it mirrors .github/workflows/ci.yml and the Cloudflare Pages setup.
+ * Deployment path in .github/workflows/deploy.yml; Playwright runs separately in CI.
  */
 import { getBuildInfo } from '@/utils/build-info';
 
@@ -9,27 +8,28 @@ const { sha } = getBuildInfo();
 const stages = [
   { name: 'Commit', detail: sha, mono: true },
   { name: 'Check', detail: 'Biome · astro check' },
-  { name: 'Test', detail: 'Vitest · Playwright' },
+  { name: 'Unit tests', detail: 'Vitest' },
   { name: 'Build', detail: 'Astro static' },
-  { name: 'Deploy', detail: 'Cloudflare Pages' },
-  { name: 'Edge', detail: 'Global CDN' },
+  { name: 'Deploy', detail: 'GitHub Pages' },
+  { name: 'Publish', detail: 'Static site' },
 ];
 ---
 
-<section aria-labelledby="pipeline-title" class="relative border-t border-line">
+<section id="site-pipeline" aria-labelledby="pipeline-title" class="relative border-y border-line bg-surface">
   <div class="container-page py-4">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="pipeline-title" class="text-data font-medium text-fg">How this site ships</h2>
-      <p class="text-data text-muted">Every change passes these steps before it goes live.</p>
+      <p class="text-data text-muted">GitHub Actions deploys main after checks and unit tests. Full Playwright tests run in CI.</p>
     </div>
-    <ol class="pipeline relative mt-5 grid grid-cols-1 border-l border-line-strong pl-1 lg:grid-cols-6 lg:border-l-0 lg:pl-0">
+    <div class="relative mt-5">
       <span class="pipeline-track pointer-events-none absolute top-[1.375rem] right-[8%] left-[8%] hidden h-px bg-line-strong lg:block" aria-hidden="true">
         <span class="pipeline-packet"></span>
       </span>
+      <ol class="pipeline grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-0">
       {
         stages.map((s) => (
           <li class="stage relative lg:px-2">
-            <div class="relative z-10 flex items-center gap-2.5 rounded-xs border border-transparent bg-bg px-3 py-1.5 lg:border-line lg:py-2.5 lg:mx-auto lg:w-fit">
+            <div class="relative z-10 flex items-center gap-2.5 rounded-xs border border-line bg-bg px-3 py-2 lg:mx-auto lg:w-fit">
               <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" class="shrink-0 text-accent">
                 <circle cx="5" cy="5" r="3.5" fill="currentColor" />
               </svg>
@@ -39,7 +39,8 @@ const stages = [
           </li>
         ))
       }
-    </ol>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -66,10 +67,10 @@ const stages = [
   }
 </style>
 <style>
-  .stage:nth-child(2) > div { animation-delay: 250ms; }
-  .stage:nth-child(3) > div { animation-delay: 430ms; }
-  .stage:nth-child(4) > div { animation-delay: 610ms; }
-  .stage:nth-child(5) > div { animation-delay: 790ms; }
-  .stage:nth-child(6) > div { animation-delay: 970ms; }
-  .stage:nth-child(7) > div { animation-delay: 1150ms; }
+  .stage:nth-child(1) > div { animation-delay: 250ms; }
+  .stage:nth-child(2) > div { animation-delay: 430ms; }
+  .stage:nth-child(3) > div { animation-delay: 610ms; }
+  .stage:nth-child(4) > div { animation-delay: 790ms; }
+  .stage:nth-child(5) > div { animation-delay: 970ms; }
+  .stage:nth-child(6) > div { animation-delay: 1150ms; }
 </style>

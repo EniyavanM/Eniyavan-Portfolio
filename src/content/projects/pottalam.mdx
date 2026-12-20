@@ -1,0 +1,55 @@
+---
+title: Pottalam — Voice AI Order Management Platform
+summary: Developed a multilingual voice-order platform with React, TypeScript, Fastify, Sarvam AI, AWS Lambda and DynamoDB, with Docker Compose, Terraform infrastructure and GitHub Actions deployment workflows.
+plainSummary: A supermarket ordering system that turns customer phone calls into digital order queues so shop staff can accept, prepare and manage grocery orders.
+categories: [software, devops, cloud]
+status: in-development
+featured: true
+order: 2
+stack: [React, TypeScript, Node.js, Fastify, REST APIs, AWS Lambda, Amazon DynamoDB, Python, Sarvam AI, Docker, Docker Compose, Caddy, Terraform, GitHub Actions, AWS EC2, Amazon S3, AWS IAM, AWS Systems Manager, Playwright]
+updated: 2026-12-20
+features:
+  - { name: React dashboard with order search, status updates and browser printing, status: implemented }
+  - { name: Fastify REST APIs with shop-scoped authentication and authorization, status: implemented }
+  - { name: Deployed AWS Lambda for signed Sarvam call-end webhook intake, status: implemented }
+  - { name: Per-shop DynamoDB tables and transactional order processing, status: implemented }
+  - { name: Multi-stage Docker build, Compose and Caddy deployment configuration, status: implemented }
+  - { name: Terraform infrastructure definitions and CI validation, status: implemented }
+  - { name: Provisioning the new private EC2 infrastructure and executing the CD rollout, status: planned }
+draft: true
+reviewed: false
+---
+
+## Overview
+
+Pottalam helps supermarkets process spoken grocery orders in a customer's own language. The system receives order information from an AI voice agent, stores confirmed requests, and gives shop staff a dashboard for searching orders, checking quantities, updating fulfilment status and printing packing slips.
+
+## Software engineering (SDE)
+
+- Built a full-stack application using React, TypeScript, Node.js and Fastify, with REST APIs for order management, shop administration and staff operations.
+- Integrated Sarvam AI voice-agent callbacks with a Python AWS Lambda handler for signed end-of-call webhooks, validation and durable order intake.
+- Implemented a multi-tenant data model using shop-specific DynamoDB tables, conditional writes, secondary indexes and idempotent call processing to prevent duplicate order records.
+- Implemented staff authentication using JWT sessions in HttpOnly cookies, Argon2id password hashing and shop-scoped access authorization.
+- Developed a responsive dashboard with React Query, order search, order-status transitions and packing-slip printing for counter staff.
+
+## Architecture
+
+The Sarvam AI voice agent receives customer calls. A signed completion webhook reaches AWS Lambda, which validates the event and records the call receipt in the associated shop's DynamoDB table. The Fastify backend processes accepted order receipts and exposes authenticated, shop-scoped REST APIs to the React dashboard.
+
+The system separates asynchronous voice intake, operational data and the web application so the order records survive application container restarts. A separate notification worker is implemented for queued WhatsApp summaries, with live message delivery awaiting verification.
+
+## Deployment and DevOps
+
+- Created a multi-stage Dockerfile for the React frontend and Fastify backend, with a non-root Node.js runtime container, Docker Compose orchestration and Caddy reverse-proxy configuration.
+- Deployed the AWS Lambda call-end receiver and verified a signed sample webhook against Amazon DynamoDB, followed by order retrieval through the authenticated backend.
+- Authored Terraform infrastructure for a VPC, public and private subnets, VPC endpoints, EC2, a Network Load Balancer, ACM TLS certificates, IAM policies and S3-backed remote state.
+- Configured GitHub Actions CI for application builds, automated tests against DynamoDB Local, HTTPS Playwright checks and Terraform validation.
+- Designed the continuous deployment workflow around release artifacts in Amazon S3, GitHub OIDC authentication, AWS Systems Manager Session Manager and retained releases for rollback.
+
+## Testing and deployment status
+
+The project progress log records successful backend tests against DynamoDB Local, Lambda-handler tests, and 15 passing HTTPS Playwright browser tests. The call-end Lambda and DynamoDB intake path have been tested on AWS with a signed sample event.
+
+The newer Terraform infrastructure passed configuration validation, and the Docker Compose and Caddy configuration checks passed. Provisioning the private EC2 host and executing its continuous deployment workflow are pending, as is verification of live notification delivery.
+
+Source code is not linked publicly in this case study.

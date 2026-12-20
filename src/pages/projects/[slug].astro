@@ -1,6 +1,8 @@
 ---
 import { type CollectionEntry, render } from 'astro:content';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
+import ProjectScreenshots from '@/components/projects/ProjectScreenshots.astro';
+import Button from '@/components/ui/Button.astro';
 import DraftBadge from '@/components/ui/DraftBadge.astro';
 import StatusMark from '@/components/ui/StatusMark.astro';
 import { PROJECT_CATEGORY_LABELS } from '@/data/categories';
@@ -37,12 +39,18 @@ const crumbs = [
   description={data.summary}
   type="article"
   heading={data.title}
-  lede={data.summary}
+  lede={data.plainSummary}
   crumbs={crumbs}
   headings={headings}
   jsonLd={[breadcrumbJsonLd(crumbs)]}
 >
-  <dl slot="meta" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-data sm:grid-cols-4">
+  <Fragment slot="meta">
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      {data.demo && <Button href={data.demo}>Open demo <ArrowUpRight size={15} aria-hidden="true" /></Button>}
+      {data.repo && <Button href={data.repo} variant="secondary">GitHub <ArrowUpRight size={15} aria-hidden="true" /></Button>}
+      {data.diagram && <Button href="#architecture" variant="secondary">Architecture</Button>}
+    </div>
+  <dl class="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-data sm:grid-cols-4">
     <div class="bg-bg p-3.5">
       <dt class="text-muted">Status</dt>
       <dd class="mt-1"><StatusMark status={data.status} /></dd>
@@ -70,16 +78,18 @@ const crumbs = [
       </dd>
     </div>
   </dl>
+  </Fragment>
 
   <div slot="before" class="mb-10 space-y-6">
     {
       !data.reviewed && (
         <p class="rounded-xs border border-warn/60 px-4 py-3 text-data text-fg" role="note" data-review-pending>
-          <strong class="font-semibold">Draft — pending author review.</strong> This case study is placeholder
-          text and statuses are not yet confirmed by the author.
+          <strong class="font-semibold">Case study awaiting author review.</strong> The project implementation status is listed above. The detailed write-up and feature statuses still await the author's confirmation.
         </p>
       )
     }
+    {data.screenshots.length > 0 && <ProjectScreenshots screenshots={data.screenshots} />}
+    <p class="text-muted">{data.summary}</p>
     <DraftBadge draft={data.draft} />
     {
       data.features.length > 0 && (

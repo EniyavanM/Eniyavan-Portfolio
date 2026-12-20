@@ -27,28 +27,32 @@ const folderId = ({ entry }: { entry: string }) => entry.split('/')[0] ?? entry;
 
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '*.{md,mdx}' }),
-  schema: z.object({
-    title: z.string().min(2),
-    summary: z.string().min(20).max(220),
-    /** One sentence a non-technical recruiter understands. */
-    plainSummary: z.string().min(20).max(200),
-    categories: z.array(z.enum(PROJECT_CATEGORIES)).min(1),
-    status: z.enum(PROJECT_STATUSES),
-    featured: z.boolean().default(false),
-    order: z.number().int().default(100),
-    stack: z.array(z.string()).min(1),
-    repo: httpsUrl.nullable().default(null),
-    demo: httpsUrl.nullable().default(null),
-    /** Public demo account for the live app; never a real user's login. */
-    demoLogin: z.object({ email: z.string(), password: z.string() }).optional(),
-    started: dateString.optional(),
-    updated: dateString,
-    diagram: z.string().optional(),
-    features: z.array(z.object({ name: z.string(), status: z.enum(FEATURE_STATUSES) })).default([]),
-    draft: z.boolean().default(false),
-    /** False until the owner has checked every statement in the case study. */
-    reviewed: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().min(2),
+      summary: z.string().min(20).max(220),
+      /** One sentence a non-technical recruiter understands. */
+      plainSummary: z.string().min(20).max(200),
+      categories: z.array(z.enum(PROJECT_CATEGORIES)).min(1),
+      status: z.enum(PROJECT_STATUSES),
+      featured: z.boolean().default(false),
+      order: z.number().int().default(100),
+      stack: z.array(z.string()).min(1),
+      repo: httpsUrl.nullable().default(null),
+      demo: httpsUrl.nullable().default(null),
+      /** Public demo account for the live app; never a real user's login. */
+      demoLogin: z.object({ email: z.string(), password: z.string() }).optional(),
+      started: dateString.optional(),
+      updated: dateString,
+      diagram: z.string().optional(),
+      screenshots: z.array(z.object({ src: image(), alt: z.string().min(10) })).default([]),
+      features: z
+        .array(z.object({ name: z.string(), status: z.enum(FEATURE_STATUSES) }))
+        .default([]),
+      draft: z.boolean().default(false),
+      /** False until the owner has checked every statement in the case study. */
+      reviewed: z.boolean().default(false),
+    }),
 });
 
 const writing = defineCollection({

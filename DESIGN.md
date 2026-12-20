@@ -35,9 +35,9 @@ colors:
 typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.6rem, 1.1rem + 5.6vw, 6rem)"
+    fontSize: "clamp(2.8rem, 1.65rem + 4vw, 5rem)"
     fontWeight: 600
-    lineHeight: 0.98
+    lineHeight: 1.02
     letterSpacing: "-0.04em"
   headline:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -86,10 +86,10 @@ spacing:
   gutter: "clamp(1.25rem, 4vw, 2.5rem)"
   container: "76rem"
   measure: "68ch"
-  section: "6rem"
-  section-lg: "8rem"
+  section: "4rem"
+  section-lg: "6rem"
   row: "1.75rem"
-  status-bar: "2rem"
+  status-bar: "1.75rem"
   header: "4rem"
 components:
   button-primary:
@@ -187,7 +187,7 @@ Quiet warm-neutral paper and cool ink, with one teal-green signal and one amber 
 - **On Teal** (`on-accent`): text on the primary button.
 
 ### Secondary
-- **Amber Notice** (`warn`): drafts and preview mode only (DraftBadge, the "preview · drafts visible" status-bar chip), plus string tokens in code blocks. Never decorative.
+- **Amber Notice** (`warn`): drafts and preview mode only (DraftBadge and the footer preview chip), plus string tokens in code blocks. Never decorative.
 
 ### Neutral
 - **Paper** (`bg`): the page field and the fill behind anything that sits on the grid.
@@ -213,10 +213,10 @@ The heatmap uses a five-step teal ramp (`--heat-0` to `--heat-4`, `heat-0` = `su
 **Body Font:** Geist (same family)
 **Label/Mono Font:** Geist Mono (with ui-monospace, SFMono-Regular, Menlo)
 
-**Character:** One grotesk carries everything from 6rem display to 13px labels, set tight at the top (−0.04em) and relaxed in body (1.65). The mono is a data voice, not a style.
+**Character:** One grotesk carries everything from 5rem display to 13px labels, set tight at the top (−0.04em) and relaxed in body (1.65). The mono is a data voice for identifiers, dates and code.
 
 ### Hierarchy
-- **Display** (600, clamp to 6rem, 0.98): the homepage hero headline only; its second line drops to Graphite.
+- **Display** (600, clamp to 5rem, 1.02): the owner's name on the homepage. The positioning statement uses the smaller headline size.
 - **Headline** (`text-h1`, 600, clamp to 3.75rem, 1.04): page titles via PageHeader; the homepage closing CTA.
 - **Headline small** (`text-h2`, 600, clamp to 2.25rem, 1.12): section titles.
 - **Title** (`text-h3`, 600, 1.1875rem, 1.35): row titles (projects, entries, skill domains), footer name. Prose h2 is 1.5rem/600 with a hairline above.
@@ -232,12 +232,12 @@ The heatmap uses a five-step teal ramp (`--heat-0` to `--heat-4`, `heat-0` = `su
 
 ## Layout
 
-A single 76rem container with fluid gutters (`clamp(1.25rem, 4vw, 2.5rem)`) and a 12-column grid at `md` and up. Rows split roughly 6/5/1 (project rows), 2/7/3 (entry rows) or 4/8 (section intro / content). Sections are separated by 6rem, 8rem from `md` (`mt-24 md:mt-32`); each section head sits on a `line-strong` rule with 1.25rem below it. Rows breathe at 1.75–2rem vertical padding on `line` dividers.
+A single 76rem container with fluid gutters (`clamp(1.25rem, 4vw, 2.5rem)`) and responsive 12-column grids. The homepage pairs the introduction with professional highlights (7/5), and featured projects pair a plain-language summary with real product screenshots (5/7). Sections are generally separated by 4rem, 6rem from `md`. Hairline dividers group evidence, lab entries, capabilities and credentials.
 
-The chrome is fixed: a 2rem mono status bar (handle, region, build sha, build date, availability) above a 4rem sticky header. Primary nav appears at `lg` (64rem); below that a full-width disclosure menu lists routes with their mono `/key`. Prose is capped at 70ch; non-prose text blocks use `max-w-xl`/`max-w-2xl`.
+The chrome has a compact mono status bar above a 4rem sticky header. Primary nav appears at `lg` (64rem), with About, Achievements and Writing grouped in a disclosure. On smaller screens, the resume action remains visible beside the theme toggle and mobile menu. Prose is capped at 70ch; non-prose text blocks use `max-w-xl`/`max-w-2xl`. Long documents provide a collapsible contents list on mobile.
 
 ### Named Rules
-**The Plane, Not Wallpaper Rule.** The 24px blueprint grid is an owner-pinned choice. On the homepage it appears in exactly two places: the hero (faded to transparent from 55% down) and the closing CTA panel. Elsewhere it backs the faded top plane of page headers and the diagram canvas. It never sits behind body content, lists or cards.
+**The Plane, Not Wallpaper Rule.** The 24px blueprint grid is an owner-pinned choice. On the homepage it appears in the hero and closing CTA panel, softly faded from the upper 25%. Elsewhere it backs the faded top plane of page headers and the diagram canvas.
 
 ## Elevation & Depth
 
@@ -267,10 +267,10 @@ Rectangular, firm, quiet until hovered.
 Shape plus word, never colour alone. Disc = completed / implemented / applied; half disc = in progress / in development / practicing / learning; ring = planned; diamond = prototype / experimental; rounded square = learning lab; slashed ring = blocked. Discs and half discs are teal except `applied`, which is Ink; all other shapes are Graphite. Icon-only use is allowed only when the label is rendered adjacently, and still carries screen-reader text.
 
 ### Pipeline Rail (signature)
-The real ship path: Commit (the build sha, mono) → Check → Test → Build → Deploy (Cloudflare Pages) → Edge. Stages are small bordered tiles on a Strong Hairline track, each with a teal node. On load each stage lights from Hairline/Graphite to Teal Hairline/Ink in 180ms steps, and a single packet crosses the track once (1.4s) and fades. Vertical list with a left rule below `lg`.
+The main-branch deployment path: Commit (the build sha, mono) → Check → Unit tests → Build → Deploy (GitHub Pages) → Publish. The full Playwright suite runs in CI. Stages are bordered tiles with teal nodes and a single animated packet on the horizontal track. The rail appears after the homepage contact invitation, with two or three columns below desktop.
 
 ### Rows (projects, lab entries)
-Full-width rows on `line` dividers; the whole row is the link (stretched pseudo-element). Title in Title type turns Deep Teal on hover; a trailing arrow nudges up-right. Project rows carry a Status Mark, areas and a stack line in Graphite; entry rows lead with a mono date.
+Rows use hairline dividers. Featured projects show an implementation status, separate author-review state, a plain-language summary, key technologies, case-study and demo actions, and authentic linked screenshots. Lab rows use a stretched title link with an arrow and concise evidence metadata. Entry rows lead with a mono date.
 
 ### Chips and Tags
 - **Skill chip:** 2px corners, Label type. Applied: solid Strong Hairline border, Ink text, Ink disc. Learning: dashed border, Graphite text, teal half disc.
@@ -278,10 +278,10 @@ Full-width rows on `line` dividers; the whole row is the link (stretched pseudo-
 - **Draft badge:** same form as Tag in Amber, reading "Draft · hidden in production"; only renders in preview builds.
 
 ### Navigation
-Sticky header on Paper with a bottom hairline. Monogram tile (2px, Strong Hairline, teal on hover), name, then nav links in Graphite turning Ink on hover; the current page is Ink with a 1px teal underline sitting on the header rule. Theme and menu toggles are 2.25rem square 2px tiles. Breadcrumbs use Label type with Pencil slashes.
+Sticky header on Paper with a bottom hairline. The monogram and name lead home, work links stay in the primary navigation, and the resume is a filled action. The About disclosure contains biographical and credential pages. Theme and menu toggles are 2.5rem square tiles. Breadcrumbs use Label type with Pencil slashes.
 
 ### Status Bar
-A 2rem Tray strip in mono micro: handle, region, `build <sha>`, build date in IST, an amber preview chip when drafts are visible, and on the right a teal dot with the availability sentence (set in Geist, since it is prose).
+A compact Tray strip containing the owner's name and nearest AWS region. Build commit, build date and preview-mode status are in the footer.
 
 ### Diagrams
 Authored SVG on the blueprint inside a 4px Hairline frame that scrolls horizontally below 680px. Groups are 4px rectangles: boundary groups on translucent Tray, logical groups dashed. Group labels are mono 10.5px Graphite. Every diagram has a title and description for assistive tech.

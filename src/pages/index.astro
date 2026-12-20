@@ -1,228 +1,231 @@
 ---
-import { ArrowRight, Download } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, FileText, MapPin } from '@lucide/astro';
 import Heatmap from '@/components/lab/Heatmap.astro';
 import ProjectRow from '@/components/projects/ProjectRow.astro';
+import ExperienceTimeline from '@/components/sections/ExperienceTimeline.astro';
 import PipelineRail from '@/components/sections/PipelineRail.astro';
 import BrandIcon from '@/components/ui/BrandIcon.astro';
 import Button from '@/components/ui/Button.astro';
 import StatusMark from '@/components/ui/StatusMark.astro';
+import { experience } from '@/data/experience';
 import { profile } from '@/data/profile';
 import { site } from '@/data/site';
 import { skillDomains } from '@/data/skills';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { summarize } from '@/utils/activity';
-import { getVisibleProjects, showDrafts } from '@/utils/content';
+import { getAwsLabs } from '@/utils/aws-labs';
+import { getVisible, getVisibleProjects, showDrafts } from '@/utils/content';
 import { formatDate, istToday } from '@/utils/dates';
 import { getActivityItems } from '@/utils/lab';
 import { isPlaceholder } from '@/utils/placeholders';
 import { personJsonLd, websiteJsonLd } from '@/utils/seo';
 
-const featured = (await getVisibleProjects()).filter((p) => p.data.featured).slice(0, 3);
-const activityItems = await getActivityItems();
+const [projects, labs, achievements, activityItems] = await Promise.all([
+  getVisibleProjects(),
+  getAwsLabs(),
+  getVisible('achievements'),
+  getActivityItems(),
+]);
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const verifiedLabs = labs.filter((lab) => lab.data.status === 'verified' && !lab.data.draft);
+const featuredLabs = [...verifiedLabs].reverse().slice(0, 6);
+const currentRole =
+  profile.showExperience && experience.find((e) => e.kind === 'internship' || e.kind === 'work');
+const certification = achievements
+  .filter((e) => e.data.kind === 'certification' && !e.data.draft)
+  .sort((a, b) => a.data.order - b.data.order)[0];
 const today = istToday();
 const summary = summarize(activityItems, today);
-
-const principles = [
-  ['Security by design', 'Decide who can reach what before writing the first route.'],
-  ['Maintainable software', 'Code a stranger can change on a Friday afternoon.'],
-  ['Infrastructure reliability', 'Assume parts fail; design so users barely notice.'],
-  ['Performance', 'Measure first, then remove work rather than add hardware.'],
-  ['Automation', 'If a step is done twice, script it; if it matters, test it.'],
-  ['Engineering trade-offs', 'Write down what each choice costs, not just what it buys.'],
-  ['Continuous learning', 'Every lab and every fix is published here, dated.'],
-];
-
 const links = [
-  !isPlaceholder(profile.links.github) && {
-    name: 'github' as const,
-    label: 'GitHub',
-    href: profile.links.github as string,
-  },
-  !isPlaceholder(profile.links.linkedin) && {
-    name: 'linkedin' as const,
-    label: 'LinkedIn',
-    href: profile.links.linkedin as string,
-  },
-].filter((l): l is Exclude<typeof l, false> => Boolean(l));
+  { name: 'github' as const, label: 'GitHub', href: profile.links.github },
+  { name: 'linkedin' as const, label: 'LinkedIn', href: profile.links.linkedin },
+].filter((l) => !isPlaceholder(l.href));
+const domains = ['devops', 'cloud', 'software', 'security']
+  .map((id) => skillDomains.find((d) => d.id === id))
+  .filter((d) => d !== undefined);
 ---
 
 <BaseLayout title={site.title} description={site.description} jsonLd={[personJsonLd(profile), websiteJsonLd()]}>
-  <!-- Hero: the thesis viewport -->
-  <section class="relative overflow-hidden" aria-labelledby="hero-title">
+  <section class="relative overflow-hidden border-b border-line" aria-labelledby="hero-title">
     <div class="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-page relative grid gap-10 pt-12 pb-10 md:pt-16 md:pb-10 lg:grid-cols-12">
-      <div class="lg:col-span-9">
-        <h1 id="hero-title" class="rise">
-          <span class="block text-lede font-medium text-fg">
-            {profile.name}
-            <span class="text-muted"> — {profile.roles.join(' · ')}</span>
-          </span>
-          <span class="mt-4 block text-display font-semibold">
-            Building software.<br />
-            <span class="text-muted">Engineering infrastructure.</span>
-          </span>
-        </h1>
-        <p class="rise rise-2 mt-8 max-w-2xl text-lede text-muted">{profile.intro}</p>
-        <div class="rise rise-3 mt-10 flex flex-wrap items-center gap-3">
-          <Button href="/projects" size="lg">
-            View projects
-            <ArrowRight size={18} aria-hidden="true" class="transition-transform group-hover:translate-x-0.5" />
-          </Button>
-          <Button href="/resume" variant="secondary" size="lg">
-            <Download size={17} aria-hidden="true" />
-            Resume
-          </Button>
-          {
-            links.map((l) => (
-              <a
-                href={l.href}
-                rel="me noopener noreferrer"
-                target="_blank"
-                class="grid size-12 place-items-center rounded-xs text-muted hover:text-fg"
-              >
-                <BrandIcon name={l.name} size={18} />
-                <span class="sr-only">{l.label}</span>
+    <div class="container-page relative grid items-end gap-8 pt-8 pb-9 md:pt-12 md:pb-10 lg:grid-cols-12 lg:gap-12">
+      <div class="rise lg:col-span-7">
+        <h1 id="hero-title" class="text-display font-semibold">{profile.name}</h1>
+        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-data text-muted">
+          {!isPlaceholder(profile.location) && <span class="inline-flex items-center gap-1.5"><MapPin size={15} aria-hidden="true" />{profile.location}</span>}
+          <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>Open to entry-level roles</span>
+        </p>
+        <p class="mt-7 max-w-2xl text-h2 font-semibold leading-tight">Building software.<br /><span class="text-muted">Engineering infrastructure.</span></p>
+        <p class="mt-4 max-w-xl text-lede text-muted">{profile.intro}</p>
+        <div class="mt-6 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
+          <Button href="/resume" size="lg" class="px-3"><FileText size={17} aria-hidden="true" /><span><span class="hidden sm:inline">View </span>Resume</span></Button>
+          <Button href="/projects" variant="secondary" size="lg" class="px-3"><span><span class="hidden sm:inline">Explore </span>Projects</span><ArrowRight size={17} aria-hidden="true" /></Button>
+          <div class="col-span-2 flex items-center gap-1">
+            {links.map((l) => (
+              <a href={l.href as string} rel="me noopener noreferrer" target="_blank" class="grid size-11 place-items-center rounded-xs text-muted hover:bg-surface hover:text-fg">
+                <BrandIcon name={l.name} size={19} /><span class="sr-only">{l.label}</span>
               </a>
-            ))
-          }
+            ))}
+          </div>
         </div>
       </div>
-      <aside class="rise rise-3 self-end text-data lg:col-span-3" aria-label="At a glance">
-        <dl class="divide-y divide-line border-y border-line bg-bg">
-          <div class="flex justify-between gap-4 py-2.5"><dt class="text-muted">Level</dt><dd>Entry-level</dd></div>
-          <div class="flex justify-between gap-4 py-2.5"><dt class="text-muted">Focus</dt><dd class="text-right">DevOps · Cloud · Software</dd></div>
-          {
-            !isPlaceholder(profile.location) && (
-              <div class="flex justify-between gap-4 py-2.5"><dt class="text-muted">Based in</dt><dd>{profile.location}</dd></div>
-            )
-          }
-          <div class="flex justify-between gap-4 py-2.5"><dt class="text-muted">Status</dt><dd><span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" class="text-accent"><circle cx="4" cy="4" r="3" fill="currentColor"></circle></svg>Open to roles</span></dd></div>
-        </dl>
+      <aside class="rise rise-2 border-y border-line-strong bg-bg lg:col-span-5" aria-label="Professional highlights">
+        <h2 class="border-b border-line py-3 text-data font-medium text-muted">Professional highlights</h2>
+        {currentRole && (
+          <a href="/experience" class="group flex items-start justify-between gap-4 border-b border-line py-4 no-underline">
+            <div class="min-w-0">
+              <p class="mb-1 inline-flex items-center gap-2 text-data text-muted"><BriefcaseBusiness size={15} aria-hidden="true" />{currentRole.kind === 'internship' ? 'Current internship' : 'Professional experience'}</p>
+              <p class="text-h3 font-semibold group-hover:text-accent-strong">{currentRole.title}</p>
+              <p class="mt-1 text-data text-muted">{currentRole.org.split(',')[0]} · {currentRole.period}</p>
+            </div>
+            <ArrowUpRight size={18} class="mt-1 shrink-0 text-subtle group-hover:text-accent-strong" aria-hidden="true" />
+          </a>
+        )}
+        {certification && (
+          <a href="/achievements" class="group flex items-start justify-between gap-4 border-b border-line py-4 no-underline">
+            <div>
+              <p class="mb-1 text-data text-muted">Certification</p>
+              <p class="text-h3 font-semibold group-hover:text-accent-strong">{certification.data.title}</p>
+              <p class="mt-1 text-data text-muted">{certification.data.issuer} · {formatDate(certification.data.date)}</p>
+            </div>
+            <ArrowUpRight size={18} class="mt-1 shrink-0 text-subtle group-hover:text-accent-strong" aria-hidden="true" />
+          </a>
+        )}
+        {verifiedLabs.length > 0 && (
+          <a href="/aws-labs" class="group flex items-center justify-between gap-4 py-4 no-underline">
+            <div>
+              <p class="mb-1 text-data text-muted">Hands-on cloud engineering</p>
+              <p class="text-h3 font-semibold group-hover:text-accent-strong">{verifiedLabs.length} verified AWS {verifiedLabs.length === 1 ? 'lab' : 'labs'}</p>
+              <p class="mt-1 text-data text-muted">Architecture, implementation and troubleshooting</p>
+            </div>
+            <ArrowUpRight size={18} class="shrink-0 text-subtle group-hover:text-accent-strong" aria-hidden="true" />
+          </a>
+        )}
       </aside>
     </div>
-    <PipelineRail />
   </section>
 
-  <!-- Stacks -->
-  <section class="container-page mt-24 md:mt-32" aria-labelledby="stacks-title">
-    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong pb-5">
+  {featured.length > 0 && (
+    <section class="container-page mt-10 md:mt-12" aria-labelledby="stacks-title">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line-strong pb-4">
+        <h2 id="stacks-title" class="text-h2 font-semibold">Featured {featured.length === 1 ? 'project' : 'projects'}</h2>
+        <a href="/projects" class="link inline-flex items-center gap-1.5 text-data">All projects <ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
+      {featured.map((p) => <ProjectRow project={p} />)}
+    </section>
+  )}
+
+  {featuredLabs.length > 0 && (
+    <section class="container-page mt-16 md:mt-24" aria-labelledby="aws-title">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong pb-4">
+        <div>
+          <h2 id="aws-title" class="text-h2 font-semibold">AWS engineering labs</h2>
+          <p class="mt-2 max-w-2xl text-muted">Practical implementations, from secure networking and auto-scaling to serverless workflows and asynchronous systems.</p>
+        </div>
+        <a href="/aws-labs" class="link inline-flex items-center gap-1.5 text-data">All {labs.length} labs <ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
+      <ol class="grid md:grid-cols-2 md:gap-x-8">
+        {featuredLabs.map((lab) => (
+          <li class="border-b border-line">
+            <a href={`/aws-labs/${lab.id}`} class="group flex min-h-24 items-start justify-between gap-4 py-5 no-underline">
+              <div>
+                <p class="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-data text-muted"><span class="font-mono">{String(lab.data.task).padStart(2, '0')}</span><StatusMark status="verified" /></p>
+                <h3 class="text-h3 font-semibold group-hover:text-accent-strong">{lab.data.title}</h3>
+                <p class="mt-1 text-data text-muted">{lab.data.area}</p>
+              </div>
+              <ArrowUpRight size={19} class="mt-1 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-strong" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {profile.showExperience && (
+    <section class="container-page mt-16 md:mt-24" aria-labelledby="experience-title">
+      <div class="grid gap-7 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <h2 id="experience-title" class="text-h2 font-semibold">Experience</h2>
+          <p class="mt-3 max-w-sm text-muted">Professional development and the engineering work behind it.</p>
+          <a href="/experience" class="link mt-4 inline-flex items-center gap-1.5 text-data">Full experience <ArrowRight size={15} aria-hidden="true" /></a>
+        </div>
+        <div class="md:col-span-8"><ExperienceTimeline compact /></div>
+      </div>
+    </section>
+  )}
+
+  <section class="container-page mt-16 md:mt-24" aria-labelledby="skills-title">
+    <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line-strong pb-4">
       <div>
-        <h2 id="stacks-title" class="text-h2 font-semibold">Selected projects</h2>
-        <p class="mt-2 max-w-xl text-muted">Each one is documented as an engineering case study, with an honest status for every feature.</p>
+        <h2 id="skills-title" class="text-h2 font-semibold">Technical capabilities</h2>
+        <p class="mt-2 max-w-xl text-muted">Skills applied in projects, AWS labs and my internship. Linked technologies lead to related work.</p>
       </div>
-      <a href="/projects" class="link text-data">All projects</a>
+      <div class="flex flex-wrap gap-4 text-data text-muted"><StatusMark status="applied" /><StatusMark status="learning" /></div>
     </div>
-    {featured.map((p) => <ProjectRow project={p} />)}
-  </section>
-
-  <!-- Capabilities -->
-  <section class="container-page mt-24 md:mt-32" aria-labelledby="skills-title">
-    <div class="grid gap-6 border-b border-line-strong pb-5 md:grid-cols-12">
-      <h2 id="skills-title" class="text-h2 font-semibold md:col-span-6">What I work with</h2>
-      <div class="flex flex-wrap items-end gap-x-6 gap-y-2 text-data text-muted md:col-span-6 md:justify-end">
-        <StatusMark status="applied" />
-        <StatusMark status="learning" />
-      </div>
-    </div>
-    <div class="divide-y divide-line">
-      {
-        skillDomains.map((d) => (
-          <div class="grid gap-x-8 gap-y-4 py-8 md:grid-cols-12">
-            <div class="md:col-span-4">
-              <h3 class="text-h3 font-semibold">{d.title}</h3>
-              <p class="mt-1 text-muted">{d.plain}</p>
+    <div class="grid md:grid-cols-2 md:gap-x-10">
+      {domains.map((domain) => (
+        <section class="border-b border-line py-6" aria-labelledby={`skills-${domain.id}`}>
+          <h3 id={`skills-${domain.id}`} class="text-h3 font-semibold">{domain.title}</h3>
+          <p class="mt-1 text-data text-muted">{domain.plain}</p>
+          <ul class="mt-4 flex flex-wrap gap-x-3 gap-y-2" aria-label="Applied skills">
+            {domain.skills.filter((s) => s.level === 'applied').map((s) => (
+              <li class="inline-flex items-center gap-2 text-data">
+                <StatusMark status="applied" iconOnly />
+                {s.evidence ? <a href={s.evidence} class="link">{s.name}</a> : s.name}
+              </li>
+            ))}
+          </ul>
+          {domain.skills.some((s) => s.level === 'learning') && (
+            <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 text-data text-muted">
+              <StatusMark status="learning" />
+              <ul class="flex flex-wrap gap-x-3">{domain.skills.filter((s) => s.level === 'learning').map((s) => <li>{s.name}</li>)}</ul>
             </div>
-            <ul class="flex flex-wrap content-start gap-2 md:col-span-8" aria-label={d.title}>
-              {d.skills.map((s) => (
-                <li
-                  class:list={[
-                    'inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1 text-data',
-                    s.level === 'applied' ? 'border-line-strong text-fg' : 'border-dashed border-line-strong text-muted',
-                  ]}
-                >
-                  <StatusMark status={s.level === 'applied' ? 'applied' : 'learning'} iconOnly />
-                  {s.evidence ? <a href={s.evidence} class="no-underline hover:text-accent-strong">{s.name}</a> : s.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+          )}
+        </section>
+      ))}
     </div>
   </section>
 
-  <!-- Activity: only when real published entries exist -->
-  {
-    summary.total > 0 && (
-      <section class="container-page mt-24 md:mt-32" aria-labelledby="activity-title">
-        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong pb-5">
-          <div>
-            <h2 id="activity-title" class="text-h2 font-semibold">Engineering activity</h2>
-            <p class="mt-2 max-w-xl text-muted">
-              Counted from published labs, learning notes and troubleshooting write-ups.
-              {showDrafts && ' Preview mode: drafts are included.'}
-            </p>
-          </div>
-          <a href="/lab" class="link text-data">Open the lab</a>
+  {summary.total > 0 && (
+    <section class="container-page mt-16 md:mt-24" aria-labelledby="activity-title">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong pb-4">
+        <div>
+          <h2 id="activity-title" class="text-h2 font-semibold">Engineering activity</h2>
+          <p class="mt-2 max-w-xl text-muted">Counted from published labs, learning notes and troubleshooting write-ups.{showDrafts && ' Preview mode: drafts are included.'}</p>
         </div>
-        <dl class="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-4">
-          {[
-            ['Lab tasks completed', summary.completedLabs],
-            ['Active learning days', summary.activeDays],
-            ['Current streak', `${summary.currentStreak} d`],
-            ['Topics explored', summary.topics.length],
-          ].map(([k, v]) => (
-            <div class="bg-bg py-5 pr-4">
-              <dt class="text-data text-muted">{k}</dt>
-              <dd class="mt-1 font-mono text-h3 tabular">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <div class="mt-6">
-          <Heatmap items={activityItems} today={today} />
-          <p class="mt-2 text-micro text-subtle">As of {formatDate(today)} IST, the day this site was last built.</p>
-        </div>
-      </section>
-    )
-  }
-
-  <!-- Principles -->
-  <section class="container-page mt-24 md:mt-32" aria-labelledby="principles-title">
-    <div class="grid gap-10 md:grid-cols-12">
-      <div class="md:col-span-4">
-        <h2 id="principles-title" class="text-h2 font-semibold">How I approach engineering</h2>
-        <p class="mt-3 text-muted">The habits I am building, written down so they can be checked against the work.</p>
+        <a href="/lab" class="link text-data">Open the lab</a>
       </div>
-      <dl class="divide-y divide-line border-t border-line md:col-span-8">
-        {
-          principles.map(([k, v]) => (
-            <div class="grid gap-1 py-4 sm:grid-cols-3 sm:gap-6">
-              <dt class="font-medium">{k}</dt>
-              <dd class="text-muted sm:col-span-2">{v}</dd>
-            </div>
-          ))
-        }
+      <dl class="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-4">
+        {[
+          ['Lab tasks completed', summary.completedLabs], ['Active learning days', summary.activeDays],
+          ['Current streak', `${summary.currentStreak} d`], ['Topics explored', summary.topics.length],
+        ].map(([k, v]) => (
+          <div class="bg-bg py-4 pr-4"><dt class="text-data text-muted">{k}</dt><dd class="mt-1 font-mono text-h3 tabular">{v}</dd></div>
+        ))}
       </dl>
-    </div>
-  </section>
+      <div class="mt-5"><Heatmap items={activityItems} today={today} /><p class="mt-2 text-micro text-subtle">As of {formatDate(today)} IST.</p></div>
+    </section>
+  )}
 
-  <!-- Close -->
-  <section class="container-page mt-24 md:mt-32" aria-labelledby="close-title">
-    <div class="blueprint relative overflow-hidden rounded-sm border border-line px-6 py-12 md:px-12 md:py-16">
-      <h2 id="close-title" class="max-w-2xl text-h1 font-semibold">Looking for an <span class="whitespace-nowrap">entry-level</span> engineer who documents the work?</h2>
-      <p class="mt-4 max-w-xl text-lede text-muted">{profile.availability}.</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <Button href="/resume" size="lg">Get the resume</Button>
-        <Button href="/contact" variant="secondary" size="lg">Contact</Button>
+  <section class="container-page mt-16 md:mt-24" aria-labelledby="close-title">
+    <div class="relative overflow-hidden rounded-sm border border-line bg-surface px-6 py-9 md:px-10 md:py-12">
+      <div class="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="relative grid items-center gap-6 md:grid-cols-12">
+        <div class="md:col-span-8">
+          <h2 id="close-title" class="text-h2 font-semibold">Let's build reliable systems.</h2>
+          <p class="mt-3 max-w-xl text-muted">{profile.availability}.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 md:col-span-4 md:justify-end">
+          <Button href="/contact" size="lg">Contact me <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button href="/resume" variant="secondary" size="lg">Resume</Button>
+        </div>
       </div>
     </div>
   </section>
+  <div class="mt-16 md:mt-24"><PipelineRail /></div>
 </BaseLayout>
 
 <style>
-  .rise {
-    animation: rise 700ms var(--ease-out-expo) both;
-  }
-  .rise-2 { animation-delay: 90ms; }
-  .rise-3 { animation-delay: 180ms; }
+  .rise { animation: rise 700ms var(--ease-out-expo) both; }
+  .rise-2 { animation-delay: 100ms; }
 </style>

@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { ArrowUpRight, Maximize2 } from '@lucide/astro';
 import DraftBadge from '@/components/ui/DraftBadge.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import Tag from '@/components/ui/Tag.astro';
@@ -26,21 +27,21 @@ const sections = [
 <BaseLayout title="Certifications & achievements" description="Certifications and achievements earned by Eniyavan M.">
   <PageHeader
     title="Certifications & achievements"
-    lede="Credentials I hold, with links to verify them."
+    lede="Cloud credentials and achievements, with original certificates and verification links."
     crumbs={[{ label: 'Home', href: '/' }, { label: 'Achievements', href: '/achievements' }]}
   />
-  <div class="container-page mt-8 pb-16">
+  <div class="container-page mt-7 md:mt-10">
     {entries.length === 0 && <p class="py-12 text-muted">Nothing published yet.</p>}
     {
       sections.map((s) => (
         <section aria-labelledby={s.id} class="mt-10 first:mt-0">
           <h2 id={s.id} class="border-b border-line pb-3 text-h2 font-semibold">{s.title}</h2>
           {s.items.map((e) => (
-            <article class="grid gap-x-8 gap-y-2 border-b border-line py-6 md:grid-cols-12">
+            <article class="grid gap-x-8 gap-y-4 border-b border-line py-6 md:grid-cols-12">
               <p class="font-mono text-micro text-muted md:col-span-2 md:pt-1">
                 <time datetime={e.data.date}>{formatDate(e.data.date)}</time>
               </p>
-              <div class="md:col-span-7">
+              <div class:list={[e.data.images.length > 0 ? 'md:col-span-6' : 'md:col-span-10']}>
                 <h3 class="text-h3 font-semibold">{e.data.title}</h3>
                 <p class="mt-1 text-muted">
                   {e.data.issuer}
@@ -53,31 +54,28 @@ const sections = [
                   </p>
                 )}
                 {e.data.credentialUrl && (
-                  <p class="mt-2">
-                    <a href={e.data.credentialUrl} rel="noopener noreferrer" target="_blank">
-                      Verify on the issuer's site<span class="sr-only"> for {e.data.title} (opens in a new tab)</span>
+                  <p class="mt-3 text-data">
+                    <a href={e.data.credentialUrl} rel="noopener noreferrer" target="_blank" class="link inline-flex items-center gap-1 font-medium">
+                      Verify credential <ArrowUpRight size={14} aria-hidden="true" /><span class="sr-only"> for {e.data.title} (opens in a new tab)</span>
                     </a>
                     {e.data.credentialId && <span class="text-muted"> — enter the {e.data.credentialIdLabel.toLowerCase()} above</span>}
                   </p>
                 )}
-              </div>
-              <div class="flex flex-wrap content-start items-center gap-2 md:col-span-3 md:justify-end">
-                {e.data.tags.map((t) => <Tag>{t}</Tag>)}
-                <DraftBadge draft={e.data.draft} />
+                <div class="mt-3 flex flex-wrap items-center gap-2">{e.data.tags.map((t) => <Tag>{t}</Tag>)}<DraftBadge draft={e.data.draft} /></div>
               </div>
               {e.data.images.length > 0 && (
-                <ul class:list={['mt-4 grid gap-6 md:col-span-10 md:col-start-3', e.data.images.length > 1 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'max-w-4xl']}>
+                <ul class:list={['grid content-start gap-2 md:col-span-4', e.data.images.length > 1 ? 'grid-cols-3' : 'max-w-60 md:justify-self-end']}>
                   {e.data.images.map((img) => (
                     <li>
-                      <a href={img.src.src} target="_blank" rel="noopener" class="block rounded-sm border border-line p-2 hover:border-accent">
+                      <a href={img.src.src} target="_blank" rel="noopener" class="group relative block rounded-sm border border-line bg-surface p-1.5 hover:border-accent" aria-label={`Open ${img.alt} at full size (new tab)`}>
                         <Image
                           src={img.src}
                           alt={img.alt}
-                          widths={[480, 800, 1200, 1600]}
-                          sizes={e.data.images.length > 1 ? '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw' : '(min-width: 1024px) 900px, 100vw'}
-                          class="h-auto w-full"
+                          widths={[240, 480, 800]}
+                          sizes={e.data.images.length > 1 ? '(min-width: 768px) 110px, 30vw' : '240px'}
+                          class="h-28 w-full object-contain md:h-32"
                         />
-                        <span class="sr-only"> (open full size in a new tab)</span>
+                        <span class="absolute right-2 bottom-2 grid size-7 place-items-center rounded-xs border border-line bg-bg text-muted group-hover:text-accent-strong"><Maximize2 size={13} aria-hidden="true" /></span>
                       </a>
                     </li>
                   ))}

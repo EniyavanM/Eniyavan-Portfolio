@@ -1,0 +1,50 @@
+---
+title: InsightStack — Multi-tenant SaaS Analytics Platform
+summary: Developed a full-stack SaaS analytics platform with React, TypeScript, Django REST Framework, PostgreSQL, Redis and Celery, with JWT authentication, RBAC and environment-specific deployment configuration.
+plainSummary: A business intelligence platform for importing datasets, building interactive dashboards, managing workspaces and generating business reports.
+categories: [software, devops]
+status: in-development
+featured: true
+order: 3
+stack: [React, TypeScript, Python, Django REST Framework, PostgreSQL, Redis, Celery, REST APIs, JWT, RBAC, Gemini AI, Vite, Gunicorn, OpenAPI]
+repo: https://github.com/EniyavanM/InsightsStack-Saas-platform
+updated: 2026-12-20
+features:
+  - { name: Multi-tenant organizations and workspace-level data isolation, status: implemented }
+  - { name: React dashboards and Django REST APIs, status: implemented }
+  - { name: JWT authentication and role-based access control, status: implemented }
+  - { name: Redis caching and ORM query optimization, status: implemented }
+  - { name: Dataset imports and Gemini AI business insights, status: implemented }
+  - { name: Environment-based database and Celery configuration, status: implemented }
+draft: true
+reviewed: false
+---
+
+## Overview
+
+InsightStack is a multi-tenant software-as-a-service (SaaS) business analytics platform. It brings dataset management, interactive dashboards, key performance indicators (KPIs), business reporting and AI-assisted insights into a single application.
+
+## Software engineering (SDE)
+
+- Developed a React and TypeScript frontend with interactive charts, configurable dashboards and API-driven data fetching.
+- Built RESTful APIs using Python and Django REST Framework for datasets, analytics, dashboards and organization management.
+- Implemented JSON Web Token (JWT) authentication, role-based access control (RBAC) and workspace-level data isolation for multi-tenant access.
+- Optimized database access through Django ORM query loading (`select_related` and `prefetch_related`) and Redis caching.
+- Integrated Google Gemini AI for automated business insights and supported CSV, Excel and JSON dataset ingestion.
+
+## Architecture
+
+The React frontend communicates with Django REST Framework through HTTP APIs. Django handles authorization and business logic, PostgreSQL provides the relational data layer, and Redis is configured for caching and as the Celery broker and result backend. The source repository separates the frontend from the backend and includes modular Django applications for authentication, analytics, dashboards, organizations and datasets.
+
+## Deployment and DevOps
+
+- Configured separate Django development and production settings, with environment variables for database connectivity, Redis and allowed origins.
+- Used Vite's production build command for the TypeScript frontend.
+- Configured Celery with a Redis broker and result backend to support asynchronous processing independently of HTTP requests.
+- Included Gunicorn and WhiteNoise dependencies for Python application serving and static assets.
+
+The repository provides local development instructions and production-oriented settings. A hosted production deployment, automated CI/CD pipeline and operational monitoring are awaiting confirmation.
+
+## Source code
+
+[View the InsightStack repository and setup instructions on GitHub](https://github.com/EniyavanM/InsightsStack-Saas-platform).

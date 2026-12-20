@@ -11,7 +11,7 @@ Route `/` (homepage) of Eniyavan M.'s portfolio; the base layout (status bar, he
 
 ## Audience, job, action
 
-Recruiter on a laptop or phone, 30–90 s scan. Job: decide fit for entry-level Software / Cloud / DevOps role. Actions: View projects (primary), Download resume (secondary), contact. Proof: the real deploy pipeline of this site, honest project statuses, applied-vs-learning skills. Constraints: no fabricated metrics, placeholders visible as placeholders.
+Recruiter on a laptop or phone, 30–90 s scan. Job: decide fit for entry-level Software / Cloud / DevOps role. Actions: View resume, explore projects, contact. Proof: the current internship, certification, verified AWS labs, original Daymark screenshots and clearly labelled project statuses. Constraints: no fabricated metrics; review status remains explicit.
 
 ## Direction contract
 
@@ -19,9 +19,9 @@ THESIS: The portfolio is a control plane for one engineer: every surface reads l
 
 OWN-WORLD: Off-white/near-black neutral fields with a faint 24px blueprint grid on hero and diagram planes; 1px hairline rules define every region; corners 2–4px; one teal-green signal accent used only for live state, primary action and pipeline flow; Geist for prose and display, Geist Mono only for real data (sha, dates, identifiers, commands); authored SVG status marks (filled, half, ring, diamond) beside text labels.
 
-STORY: Visitor learns in one viewport who Eniyavan is, what roles fit, and sees the actual pipeline that ships this site; scrolls to three "stacks" with honest status, capabilities split applied/learning, principles; acts via projects or resume.
+STORY: Visitor learns who Eniyavan is, sees professional highlights, and can open the resume immediately. The page progresses through the featured application, verified AWS labs, experience and capabilities before the contact invitation and the site's actual deployment pipeline.
 
-FIRST VIEWPORT: Mono status strip (handle · region · build sha · state) above a quiet header. Blueprint plane: h1 combining name line and two-line display headline "Building software. / Engineering infrastructure." at ~6rem desktop, left-aligned over 8 of 12 columns; intro + primary "View projects" and secondary "Download resume" beneath. Full-bleed pipeline rail spans the bottom of the hero: commit → check → test → build → Cloudflare Pages → edge, nodes on hairlines, one packet travels once on load.
+FIRST VIEWPORT: Compact name and region strip and sticky navigation with a visible resume action. Blueprint plane with a name headline on the left, positioning statement, intro and two actions. On the right, a hairline list links to current experience, certification and verified AWS lab work. The featured project begins immediately below.
 
 FORM: Pinned control-plane console world, first surface pinned by owner. seed: none (pinned) — owner selected "Control plane (Recommended)": "The site looks like a polished infrastructure console. A thin status bar sits at the top (region, build, commit), projects appear as deployed 'stacks' with status labels".
 
@@ -29,8 +29,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Memorable moment
 
-The pipeline rail: a single packet runs from the commit sha to the edge once, then rests; the sha matches the status bar.
+The original Daymark screenshots reveal the working product beside its engineering case. The pipeline rail retains its single animated packet and the build sha matches the footer.
 
 ## Unresolved
 
-Real personal details, project evidence, repo links (owner supplies later).
+Daymark's detailed case study remains pending owner review. Product screenshots are taken from the original Daymark repository; the resume preview is rendered from the owner's supplied PDF.

@@ -11,7 +11,7 @@ const edu = profile.education;
 
 <BaseLayout title="About" description={`About ${profile.name}: an entry-level engineer focused on DevOps, cloud architecture and software development.`} type="profile" jsonLd={[personJsonLd(profile)]}>
   <PageHeader title="About" lede={profile.plainIntro} crumbs={[{ label: 'Home', href: '/' }, { label: 'About', href: '/about' }]} />
-  <div class="container-page mt-14 grid gap-14 lg:grid-cols-12">
+  <div class="container-page mt-9 grid gap-9 lg:grid-cols-12">
     <div class="prose-doc lg:col-span-7">
       <p>
         I am {profile.name}, an aspiring DevOps engineer and cloud architect, and a software developer. I like the point where
@@ -30,6 +30,7 @@ const edu = profile.education;
         <li>I write down decisions and their trade-offs, not just the result.</li>
         <li>I verify fixes with a test or a command, and I say so when something is unverified.</li>
         <li>I keep security in the design from the start: least privilege, no secrets in code.</li>
+        <li>I write maintainable code, automate repetitive steps, measure performance, and design for failure.</li>
       </ul>
     </div>
     <aside class="lg:col-span-4 lg:col-start-9">

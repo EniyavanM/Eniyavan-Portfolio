@@ -81,8 +81,8 @@
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --text-display: clamp(2.6rem, 1.1rem + 5.6vw, 6rem);
-  --text-display--line-height: 0.98;
+  --text-display: clamp(2.8rem, 1.65rem + 4vw, 5rem);
+  --text-display--line-height: 1.02;
   --text-display--letter-spacing: -0.04em;
   --text-h1: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
   --text-h1--line-height: 1.04;
@@ -196,7 +196,8 @@
 }
 
 @utility blueprint-fade {
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  opacity: 0.65;
+  mask-image: linear-gradient(to bottom, #000 25%, transparent);
 }
 
 @utility container-page {

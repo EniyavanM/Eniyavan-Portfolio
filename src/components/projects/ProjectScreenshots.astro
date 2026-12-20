@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { Maximize2 } from '@lucide/astro';
+
+interface Props {
+  screenshots: CollectionEntry<'projects'>['data']['screenshots'];
+}
+const { screenshots } = Astro.props;
+---
+
+{screenshots.length > 0 && (
+  <figure class="min-w-0">
+    <div class:list={['grid gap-2 rounded-sm border border-line bg-surface p-2 sm:gap-3 sm:p-3', screenshots.length > 1 && 'grid-cols-[minmax(0,3fr)_minmax(0,1fr)]']}>
+      {screenshots.slice(0, 2).map((shot, index) => (
+        <a href={shot.src.src} target="_blank" rel="noopener" class="group/shot relative block min-w-0 overflow-hidden rounded-xs border border-line bg-bg hover:border-accent" aria-label={`Open ${shot.alt} at full size (new tab)`}>
+          <Image src={shot.src} alt={shot.alt} loading="eager" widths={index === 0 ? [480, 800, 1280] : [240, 480, 900]} sizes={index === 0 ? '(min-width: 1024px) 460px, 75vw' : '(min-width: 1024px) 165px, 25vw'} class="h-48 w-full object-cover object-top sm:h-64 lg:h-72" />
+          <span class="absolute right-2 bottom-2 grid size-8 place-items-center rounded-xs border border-line bg-bg text-fg group-hover/shot:text-accent-strong"><Maximize2 size={14} aria-hidden="true" /></span>
+        </a>
+      ))}
+    </div>
+    <figcaption class="mt-2 text-data text-muted">Product screenshots · open either image for the full view.</figcaption>
+  </figure>
+)}

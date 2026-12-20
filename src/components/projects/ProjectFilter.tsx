@@ -37,8 +37,8 @@ export default function ProjectFilter({ options, total, listSelector }: Props) {
     if (status) {
       status.textContent =
         active === 'all'
-          ? `Showing all ${total} projects`
-          : `Showing ${shown} of ${total} projects`;
+          ? `Showing ${total} ${total === 1 ? 'project' : 'projects'}`
+          : `Showing ${shown} of ${total} ${total === 1 ? 'project' : 'projects'}`;
     }
     const url = new URL(window.location.href);
     if (active === 'all') url.searchParams.delete('category');

@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Astro 7 (static output) + TypeScript, React islands only where interaction needs it, Tailwind CSS v4, MDX content collections, pnpm, Biome, Vitest, Playwright, GitHub Actions, Cloudflare Pages. Fixed by the owner's brief.
+Astro 7 (static output) + TypeScript, React islands only where interaction needs it, Tailwind CSS v4, MDX content collections, pnpm, Biome, Vitest, Playwright, GitHub Actions, GitHub Pages. Fixed by the owner's brief.
 
 ## Users
 
@@ -28,7 +28,7 @@ Evidence over claims. Every skill is marked applied vs. currently learning; ever
 
 ## Operating Context
 
-Read on laptops during screening and on phones from LinkedIn or email links. Resumes are downloaded as PDFs and parsed by ATS. Owner updates content daily from the terminal (`pnpm new:lab`, `pnpm new:learning`, `pnpm new:troubleshooting`), commits, and Cloudflare Pages rebuilds. Dates are Asia/Kolkata.
+Read on laptops during screening and on phones from LinkedIn or email links. Resumes are downloaded as PDFs and parsed by ATS. Owner updates content from the terminal (`pnpm new:lab`, `pnpm new:learning`, `pnpm new:troubleshooting`), commits, and GitHub Actions builds and deploys main to GitHub Pages. Dates are Asia/Kolkata.
 
 ## Capabilities and Constraints
 

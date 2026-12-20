@@ -123,6 +123,7 @@
   border-radius: var(--radius-xs);
   background: var(--surface);
   white-space: break-spaces;
+  overflow-wrap: anywhere;
 }
 
 .prose-doc pre {

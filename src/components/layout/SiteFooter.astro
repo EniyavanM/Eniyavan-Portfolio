@@ -3,6 +3,7 @@ import { Mail } from '@lucide/astro';
 import BrandIcon from '@/components/ui/BrandIcon.astro';
 import { getNavItems } from '@/data/navigation';
 import { profile } from '@/data/profile';
+import { contentMode } from '@/data/site';
 import { getBuildInfo } from '@/utils/build-info';
 import { getNavVisibility } from '@/utils/content';
 import { formatDate } from '@/utils/dates';
@@ -33,8 +34,8 @@ const contacts = [
 ].filter((c): c is Exclude<typeof c, false> => Boolean(c));
 ---
 
-<footer class="mt-32 border-t border-line">
-  <div class="container-page grid gap-12 py-16 md:grid-cols-12">
+<footer class="mt-16 border-t border-line md:mt-24">
+  <div class="container-page grid gap-8 py-10 md:grid-cols-12 md:py-12">
     <div class="md:col-span-5">
       <p class="text-h3 font-semibold tracking-tight">{profile.name}</p>
       <p class="mt-2 max-w-sm text-muted">{profile.designation}</p>
@@ -96,6 +97,7 @@ const contacts = [
       <span>© {year} {profile.name}</span>
       <span class="font-mono">build {build.sha}</span>
       <span class="font-mono">built <time datetime={build.builtAt}>{formatDate(build.builtAt)}</time> IST</span>
+      {contentMode === 'preview' && <span class="rounded-xs border border-warn px-1.5 text-warn">preview · drafts visible</span>}
       <span class="sm:ml-auto">Static site · no trackers · no cookies</span>
     </div>
   </div>
