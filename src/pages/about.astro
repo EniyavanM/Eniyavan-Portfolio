@@ -40,9 +40,10 @@ const edu = profile.education;
         {!isPlaceholder(profile.location) && <div class="py-3"><dt class="text-muted">Location</dt><dd class="mt-1">{profile.location}</dd></div>}
         {
           edu && !isPlaceholder(edu.institution) && (
-            <div class="py-3"><dt class="text-muted">Education</dt><dd class="mt-1">{edu.degree}, {edu.institution} ({edu.period})</dd></div>
+            <div class="py-3"><dt class="text-muted">Education</dt><dd class="mt-1">{edu.degree}, {edu.institution} ({edu.period}){edu.note && ` · ${edu.note}`}</dd></div>
           )
         }
+        {profile.secondaryEducation && <div class="py-3"><dt class="text-muted">Higher secondary</dt><dd class="mt-1">{profile.secondaryEducation.institution} · {profile.secondaryEducation.period} · {profile.secondaryEducation.note}</dd></div>}
         <div class="py-3"><dt class="text-muted">Time zone</dt><dd class="mt-1">{profile.timezone}</dd></div>
       </dl>
       <div class="mt-6 flex flex-wrap gap-3">

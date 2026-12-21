@@ -2,7 +2,7 @@
  * Single source for both resumes. Personal details come from profile.ts; skills come from
  * skills.ts. Edit project bullets here. See docs/resume-guide.md.
  *
- * Content follows the owner's resume (Dec 2026). Experience comes from experience.ts.
+ * Content follows the owner's supplied resume. Experience comes from experience.ts.
  * Keep detail in the portfolio case studies; keep the resume short.
  */
 
@@ -23,7 +23,7 @@ interface ResumeProject {
 const PROJECTS: ResumeProject[] = [
   {
     name: 'InsightStack — Enterprise SaaS Analytics Platform',
-    line: 'React.js, Django REST Framework, PostgreSQL, Redis, Celery, JWT, Gemini AI',
+    line: 'React.js, JavaScript, Django REST Framework, PostgreSQL, Redis, Celery, JWT, Gemini AI',
     bullets: {
       software: [
         'Developed a multi-tenant SaaS analytics platform for managing datasets, dashboards, KPIs and business reports.',
@@ -50,32 +50,12 @@ const PROJECTS: ResumeProject[] = [
       ],
     },
   },
-  {
-    name: 'AWS Cloud Engineering Labs',
-    line: 'EC2, S3, VPC, ALB, Auto Scaling, RDS, Lambda, API Gateway, SQS, SNS, DynamoDB',
-    bullets: {
-      software: [
-        'Built an asynchronous order pipeline (API Gateway, Lambda, SQS, DynamoDB) with input validation and conditional writes for duplicate protection.',
-      ],
-      'cloud-devops': [
-        'Designed asynchronous order processing with API Gateway, Lambda, SQS, a dead-letter queue and DynamoDB conditional writes for duplicate protection.',
-        'Diagnosed IAM permission failures through CloudWatch logs and restored access with scoped execution-role permissions.',
-        'Built a segmented VPC with a public load balancer and private application and database tiers.',
-        'Resolved Lambda layer native-dependency incompatibilities (Pillow on Python 3.12, x86_64).',
-      ],
-    },
-  },
 ];
 
 const PROJECT_ORDER: Record<ResumeVariant, string[]> = {
-  software: [
-    'InsightStack — Enterprise SaaS Analytics Platform',
-    'CI/CD Pipeline on AWS ECS',
-    'AWS Cloud Engineering Labs',
-  ],
+  software: ['InsightStack — Enterprise SaaS Analytics Platform', 'CI/CD Pipeline on AWS ECS'],
   'cloud-devops': [
     'CI/CD Pipeline on AWS ECS',
-    'AWS Cloud Engineering Labs',
     'InsightStack — Enterprise SaaS Analytics Platform',
   ],
 };
@@ -97,13 +77,13 @@ const META: Record<ResumeVariant, { title: string; fileName: string; summary: st
     title: 'Software Developer',
     fileName: 'Eniyavan_M_Software_Developer_Resume.pdf',
     summary:
-      'Computer Science undergraduate and Software Developer Intern at Homeideas Technologies, developing end-to-end modules with React.js, Fastify, Amazon DynamoDB, Typesense and Redis alongside DevOps work. Strong foundation in DSA, OOP and DBMS. AWS Certified Cloud Practitioner.',
+      'Computer Science undergraduate and DevOps & Software Development Intern at Homeideas Technologies. Builds full-stack features with React.js, Fastify, DynamoDB, Typesense and Redis. AWS Certified Cloud Practitioner with foundations in DSA, OOP, DBMS, operating systems and computer networks.',
   },
   'cloud-devops': {
     title: 'Cloud & DevOps Engineer',
     fileName: 'Eniyavan_M_Cloud_DevOps_Resume.pdf',
     summary:
-      'Computer Science undergraduate and Software Developer Intern at Homeideas Technologies, working primarily in DevOps: containerizing applications with Docker, configuring the Caddy web server and supporting production deployments, with exposure to CI/CD pipeline automation. Builds and documents hands-on AWS architectures with root-cause write-ups. AWS Certified Cloud Practitioner.',
+      'Computer Science undergraduate and DevOps & Software Development Intern at Homeideas Technologies. Hands-on exposure to AWS microservices deployments, CI/CD and event-driven workflows. AWS Certified Cloud Practitioner.',
   },
 };
 
@@ -117,7 +97,8 @@ export interface ResumeView {
   skills: { label: string; items: string[] }[];
   experience: { title: string; org: string; period: string; points: string[] }[];
   projects: { name: string; line: string; bullets: string[] }[];
-  education: { degree: string; institution: string; period: string } | null;
+  education: typeof profile.education;
+  secondaryEducation: typeof profile.secondaryEducation;
 }
 
 export function getResume(variant: ResumeVariant): ResumeView {
@@ -170,6 +151,7 @@ export function getResume(variant: ResumeVariant): ResumeView {
       return { name: p.name, line: p.line, bullets: p.bullets[variant] };
     }),
     education: profile.education,
+    secondaryEducation: profile.secondaryEducation,
   };
 }
 

@@ -1,3 +1,5 @@
+import { profile } from './profile';
+
 /**
  * Professional experience, education and practical learning, from the owner's resume.
  * Never list an internship, job or certificate that did not happen.
@@ -13,22 +15,36 @@ export interface ExperienceEntry {
 export const experience: ExperienceEntry[] = [
   {
     kind: 'internship',
-    title: 'Software Developer Intern — DevOps',
+    title: 'DevOps & Software Development Intern',
     org: 'Homeideas Technologies Private Limited, Coimbatore — product and service-based startup',
     period: 'Oct 2026 – present',
     points: [
-      'Hired through campus placement as a Software Developer Intern and assigned primarily to DevOps work, contributing to software development alongside.',
-      'Supported the production deployment of a product: wrote Dockerfiles for containerization, configured the Caddy web server and assisted the team through deployment.',
-      'Developed end-to-end (frontend to backend) modules for an in-house product using React.js, Fastify, Amazon DynamoDB, Typesense and Redis.',
-      'Learned how the team ships products to cloud providers and automates builds and releases with CI/CD pipelines.',
-      'Debugged and fixed minor bugs.',
+      'Develops frontend and backend features for in-house products using React.js and Fastify.',
+      'Works with Amazon DynamoDB for data storage, Typesense for search and Redis for caching.',
+      'Gains hands-on exposure to microservices deployment on Amazon ECS, AWS Lambda and Amazon EKS, and to event-driven workflows using Amazon SQS and SNS.',
+      'Explores CI/CD and automated releases, contributes backend fixes and supports application maintenance.',
     ],
   },
-  {
-    kind: 'education',
-    title: 'B.E. Computer Science and Engineering',
-    org: 'Kumaraguru College of Technology, Coimbatore',
-    period: '2023 – 2027',
-    points: ['CGPA 7.85 / 10.'],
-  },
+  ...(profile.education
+    ? [
+        {
+          kind: 'education' as const,
+          title: profile.education.degree,
+          org: profile.education.institution,
+          period: profile.education.period,
+          points: profile.education.note ? [profile.education.note] : [],
+        },
+      ]
+    : []),
+  ...(profile.secondaryEducation
+    ? [
+        {
+          kind: 'education' as const,
+          title: 'Higher Secondary Education',
+          org: profile.secondaryEducation.institution,
+          period: profile.secondaryEducation.period,
+          points: [profile.secondaryEducation.note],
+        },
+      ]
+    : []),
 ];

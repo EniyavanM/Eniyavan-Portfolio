@@ -20,7 +20,9 @@ const currentRole = experience.find(
 <BaseLayout title="Resume" description="Resume of Eniyavan M.: DevOps, Cloud Computing and Software Development.">
   <PageHeader
     title="Resume"
-    lede="Computer Science undergraduate and Software Developer Intern working primarily in DevOps."
+    lede={currentRole
+      ? `Computer Science undergraduate and ${currentRole.title}.`
+      : "Computer Science undergraduate focused on software development, cloud computing and DevOps."}
     crumbs={[{ label: 'Home', href: '/' }, { label: 'Resume', href: '/resume' }]}
   />
   <section class="container-page mt-8 grid items-start gap-7 md:mt-10 lg:grid-cols-12 lg:gap-12">
@@ -36,7 +38,8 @@ const currentRole = experience.find(
       <div class="order-3 lg:mt-7">
         <dl class="divide-y divide-line border-y border-line text-data">
           {currentRole && <div class="py-3"><dt class="text-muted">Current experience</dt><dd class="mt-1 font-medium">{currentRole.title}</dd><dd class="mt-1 text-muted">{currentRole.org}</dd></div>}
-          {profile.education && <div class="py-3"><dt class="text-muted">Education</dt><dd class="mt-1 font-medium">{profile.education.degree}</dd><dd class="mt-1 text-muted">{profile.education.institution} · {profile.education.period}</dd></div>}
+          {profile.education && <div class="py-3"><dt class="text-muted">Education</dt><dd class="mt-1 font-medium">{profile.education.degree}</dd><dd class="mt-1 text-muted">{profile.education.institution} · {profile.education.period}{profile.education.note && ` · ${profile.education.note}`}</dd></div>}
+          {profile.secondaryEducation && <div class="py-3"><dt class="text-muted">Higher secondary</dt><dd class="mt-1">{profile.secondaryEducation.institution}</dd><dd class="mt-1 text-muted">{profile.secondaryEducation.period} · {profile.secondaryEducation.note}</dd></div>}
           <div class="py-3"><dt class="text-muted">Availability</dt><dd class="mt-1">{profile.availability}</dd></div>
         </dl>
         <div class="mt-5 flex flex-wrap gap-4 text-data"><a href="/experience" class="link">Read my experience</a><a href="/contact" class="link">Get in touch</a></div>

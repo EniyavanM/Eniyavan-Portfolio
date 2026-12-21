@@ -8,9 +8,10 @@ import { isPlaceholder } from '@/utils/placeholders';
 
 interface Props {
   resume: ResumeView;
+  credentials: string[];
   preview?: boolean;
 }
-const { resume, preview = false } = Astro.props;
+const { resume, credentials, preview = false } = Astro.props;
 const ph = (v: string | null | undefined) => (isPlaceholder(v) ? 'resume-ph' : undefined);
 ---
 
@@ -35,17 +36,10 @@ const ph = (v: string | null | undefined) => (isPlaceholder(v) ? 'resume-ph' : u
     <p>{resume.summary}</p>
   </section>
 
-  <section>
-    <h2>Technical Skills</h2>
-    <ul class="resume-skills">
-      {resume.skills.map((g) => <li><strong>{g.label}:</strong> {g.items.join(', ')}</li>)}
-    </ul>
-  </section>
-
   {
     resume.experience.length > 0 && (
       <section>
-        <h2>Experience</h2>
+        <h2>Professional Experience</h2>
         {resume.experience.map((e) => (
           <div class="resume-item">
             <h3>
@@ -72,6 +66,20 @@ const ph = (v: string | null | undefined) => (isPlaceholder(v) ? 'resume-ph' : u
     }
   </section>
 
+  <section>
+    <h2>Technical Skills</h2>
+    <ul class="resume-skills">
+      {resume.skills.map((g) => <li><strong>{g.label}:</strong> {g.items.join(', ')}</li>)}
+    </ul>
+  </section>
+
+  {credentials.length > 0 && (
+    <section>
+      <h2>Certifications &amp; Achievements</h2>
+      <ul>{credentials.map((credential) => <li>{credential}</li>)}</ul>
+    </section>
+  )}
+
   {
     resume.education && (
       <section>
@@ -81,10 +89,11 @@ const ph = (v: string | null | undefined) => (isPlaceholder(v) ? 'resume-ph' : u
             <span class={ph(resume.education.degree)}>{resume.education.degree}</span>,{' '}
             <span class={ph(resume.education.institution)}>{resume.education.institution}</span>
             <span class="resume-meta">
-              {' '}— <span class={ph(resume.education.period)}>{resume.education.period}</span>
+              {' '}— <span class={ph(resume.education.period)}>{resume.education.period}</span>{resume.education.note && ` · ${resume.education.note}`}
             </span>
           </h3>
         </div>
+        {resume.secondaryEducation && <p>{resume.secondaryEducation.institution} · {resume.secondaryEducation.period} · {resume.secondaryEducation.note}</p>}
       </section>
     )
   }

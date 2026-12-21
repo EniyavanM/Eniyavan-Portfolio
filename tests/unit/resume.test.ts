@@ -34,9 +34,11 @@ describe('getResume', () => {
     }
   });
 
-  it('contains no percentages or invented metrics', () => {
+  it('keeps the supplied grade in education and avoids percentages in work claims', () => {
     for (const v of RESUME_VARIANTS) {
-      expect(JSON.stringify(getResume(v))).not.toMatch(/\d+\s?%/);
+      const resume = getResume(v);
+      expect(resume.secondaryEducation?.note).toBe('95.6%');
+      expect(JSON.stringify([resume.experience, resume.projects])).not.toMatch(/\d+\s?%/);
     }
   });
 });

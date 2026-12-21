@@ -3,15 +3,20 @@
 import ResumeDocument from '@/components/resume/ResumeDocument.astro';
 import { getResume, RESUME_VARIANTS, type ResumeVariant, resumePlaceholders } from '@/data/resume';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getVisible } from '@/utils/content';
 import '@/styles/resume.css';
 
 export function getStaticPaths() {
   return RESUME_VARIANTS.map((variant) => ({ params: { variant } }));
 }
 const resume = getResume(Astro.params.variant as ResumeVariant);
+const credentials = (await getVisible('achievements'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ data }) => `${data.title} · ${data.issuer} · ${data.date.slice(0, 4)}`);
 const preview = resumePlaceholders().length > 0;
 ---
 
 <BaseLayout title={`${resume.name} — ${resume.title} resume`} description={resume.summary} noindex bare>
-  <ResumeDocument resume={resume} preview={preview} />
+  <ResumeDocument resume={resume} credentials={credentials} preview={preview} />
 </BaseLayout>

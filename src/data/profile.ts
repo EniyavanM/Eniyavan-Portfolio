@@ -32,6 +32,11 @@ export interface Profile {
     period: string;
     note?: string;
   } | null;
+  secondaryEducation?: {
+    institution: string;
+    period: string;
+    note: string;
+  };
   availability: string;
   /** Show /experience in navigation. Keep false until real entries exist. */
   showExperience: boolean;
@@ -62,6 +67,11 @@ export const profile: Profile = {
     institution: 'Kumaraguru College of Technology, Coimbatore',
     period: '2023 – 2027',
     note: 'CGPA 7.85 / 10',
+  },
+  secondaryEducation: {
+    institution: 'Sankara Matric Hr Sec School, Peralam, Thiruvarur',
+    period: '2021 – 2023',
+    note: '95.6%',
   },
   availability: 'Open to entry-level DevOps, Cloud and Software Developer roles',
   showExperience: true,
